@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="An original, mobile-friendly AI security study app based on the public ISC2 pilot exam outline.">
+  <title>AI Security Study Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #62718a;
+      --paper: #f5f7fb;
+      --panel: #fff;
+      --line: #e2e8f1;
+      --blue: #315de8;
+      --blue-dark: #2347c7;
+      --teal: #0c8b79;
+      --good: #087c58;
+      --bad: #b43e4c;
+      --soft-blue: #edf2ff;
+      --shadow: 0 16px 42px rgba(28, 48, 82, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--blue-dark); }
+    .top {
+      color: white;
+      background:
+        radial-gradient(ellipse at 87% 14%, rgba(86, 124, 255, .35), transparent 34%),
+        linear-gradient(118deg, #101b2d 0%, #14294c 68%, #1c3c70 100%);
+      padding: 22px max(20px, calc((100vw - 1180px) / 2)) 27px;
+    }
+    .top-inner { max-width: 1180px; margin: auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 750; letter-spacing: .04em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 38px; height: 38px;
+      border: 1px solid rgba(255,255,255,.25); border-radius: 12px;
+      background: rgba(255,255,255,.1); font-size: 19px;
+    }
+    .pilot-pill { padding: 6px 11px; border: 1px solid rgba(255,255,255,.23); border-radius: 999px; color: #d7e3ff; font-size: 12px; }
+    h1 { margin: 24px 0 7px; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.035em; }
+    .subtitle { max-width: 720px; margin: 0; color: #d1d9e8; font-size: 16px; }
+    .goal-note { margin-top: 17px; color: #e2e8f8; font-size: 13px; }
+    .goal-note strong { color: white; }
+    main { max-width: 1180px; margin: 24px auto 50px; padding: 0 18px; }
+    .dashboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat, .card { border: 1px solid var(--line); border-radius: 17px; background: var(--panel); box-shadow: var(--shadow); }
+    .stat { min-height: 96px; padding: 15px 17px; }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .stat-value { margin-top: 4px; font-size: 26px; font-weight: 760; letter-spacing: -.04em; }
+    .stat-detail { color: var(--muted); font-size: 12px; }
+    .layout { display: grid; grid-template-columns: minmax(290px, .82fr) minmax(0, 1.6fr); gap: 19px; align-items: start; }
+    .card { padding: 21px; }
+    .card h2 { margin: 0 0 5px; font-size: 19px; letter-spacing: -.02em; }
+    .hint { margin: 0 0 17px; color: var(--muted); font-size: 13px; }
+    .field-label { display: block; margin: 15px 0 6px; font-size: 13px; font-weight: 700; }
+    select, input[type="number"] {
+      width: 100%; min-height: 44px; padding: 9px 11px;
+      border: 1px solid #d5deeb; border-radius: 10px; background: #fff; color: var(--ink);
+    }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row > * { flex: 1; }
+    .check-row { display: flex; align-items: flex-start; gap: 9px; margin-top: 15px; }
+    .check-row input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); }
+    .check-row label { font-size: 14px; font-weight: 650; }
+    .check-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .module-list { display: grid; gap: 3px; margin: 7px 0 9px; }
+    .module-choice { display: flex; align-items: center; gap: 9px; padding: 6px 0; }
+    .module-choice input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
+    .module-choice label { flex: 1; font-size: 13px; }
+    .weight { color: var(--muted); font-size: 12px; }
+    .button {
+      display: inline-flex; min-height: 45px; align-items: center; justify-content: center;
+      padding: 10px 15px; border: 0; border-radius: 11px; background: var(--blue);
+      color: white; font-weight: 740; text-align: center;
+    }
+    .button:hover { background: var(--blue-dark); }
+    .button.secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+    .button.secondary:hover { background: #f2f5fb; }
+    .button.ghost { border: 1px solid rgba(255,255,255,.25); background: transparent; color: white; }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+    .full { width: 100%; margin-top: 16px; }
+    .exam-button { width: 100%; margin-top: 9px; }
+    .selection-note { min-height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .readiness { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .readiness h3 { margin: 0 0 10px; font-size: 14px; }
+    .domain-row { margin: 10px 0; }
+    .domain-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+    .track { height: 6px; overflow: hidden; border-radius: 8px; background: #e9edf4; }
+    .fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4269ed, #22a38b); }
+    .quiz { min-height: 480px; }
+    .quiz-empty { display: grid; min-height: 430px; place-content: center; padding: 20px; text-align: center; }
+    .quiz-empty .big-icon { font-size: 34px; }
+    .quiz-empty h2 { margin: 13px 0 6px; font-size: 22px; }
+    .quiz-empty p { max-width: 460px; margin: 0 auto; color: var(--muted); }
+    .quiz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .progress-copy { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .timer { padding: 6px 11px; border-radius: 9px; background: #f1f4fa; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .timer.urgent { background: #fff0ef; color: var(--bad); }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 19px 0 12px; }
+    .chip { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--soft-blue); color: #3a54ad; font-size: 11px; font-weight: 700; }
+    .chip.teal { background: #e8f8f3; color: #087763; }
+    .scenario { margin: 0 0 12px; color: #36455e; font-size: 14px; }
+    .question { margin: 0 0 17px; font-size: clamp(19px, 3vw, 23px); line-height: 1.35; letter-spacing: -.02em; }
+    .options { display: grid; gap: 9px; }
+    .option {
+      display: flex; width: 100%; align-items: flex-start; gap: 10px; padding: 12px;
+      border: 1px solid #dce3ed; border-radius: 12px; background: white; color: var(--ink);
+      text-align: left; line-height: 1.4; transition: border-color .14s, background .14s;
+    }
+    .option:not(:disabled):hover { border-color: #8ca4f2; background: #f8f9ff; }
+    .option:disabled { cursor: default; }
+    .letter { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #eef1f7; color: #576680; font-size: 12px; font-weight: 800; }
+    .option.correct { border-color: #58bb91; background: #f0fbf6; }
+    .option.correct .letter { background: #d8f3e7; color: #087c58; }
+    .option.incorrect { border-color: #e3a0a5; background: #fff6f5; }
+    .option.incorrect .letter { background: #ffe2e0; color: #a63e47; }
+    .feedback { margin-top: 14px; padding: 14px; border-radius: 12px; background: #f3f6fb; }
+    .feedback.good { border-left: 4px solid var(--good); }
+    .feedback.bad { border-left: 4px solid var(--bad); }
+    .feedback h3 { margin: 0 0 5px; font-size: 14px; }
+    .feedback p { margin: 5px 0 0; color: #45536b; font-size: 13px; }
+    .feedback .why-not { padding-top: 8px; border-top: 1px solid #e1e7f0; }
+    .quiz-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .session-summary { padding: 8px 2px; }
+    .score-circle { display: grid; width: 116px; height: 116px; place-items: center; margin: 18px auto; border: 8px solid #e8edf8; border-top-color: var(--blue); border-radius: 50%; font-size: 29px; font-weight: 800; }
+    .summary-lead { color: var(--muted); text-align: center; }
+    .summary-domains { margin: 20px 0; }
+    .disclaimer { margin-top: 20px; padding: 13px 15px; border: 1px solid #dfe6f0; border-radius: 12px; background: #fbfcfe; color: var(--muted); font-size: 12px; }
+    .disclaimer strong { color: var(--ink); }
+    .toast { position: fixed; right: 16px; bottom: 17px; left: 16px; z-index: 3; display: none; max-width: 560px; margin: auto; padding: 12px 15px; border-radius: 12px; background: #1b2b48; color: #fff; box-shadow: var(--shadow); font-size: 13px; }
+    .toast.show { display: block; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .quiz { min-height: 400px; }
+    }
+    @media (max-width: 480px) {
+      .top { padding: 17px 17px 22px; }
+      h1 { margin-top: 19px; }
+      main { margin-top: 16px; padding: 0 12px; }
+      .dashboard { gap: 8px; }
+      .stat { min-height: 83px; padding: 12px; }
+      .stat-value { font-size: 23px; }
+      .card { padding: 16px; border-radius: 14px; }
+      .quiz { min-height: 360px; }
+      .quiz-actions .button { flex: 1; }
+      .goal-note { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">AI</span><span>SECURITY STUDY LAB</span></div>
+        <span class="pilot-pill">Built from the public pilot outline</span>
+      </div>
+      <h1>Practice. Understand. Improve.</h1>
+      <p class="subtitle">A focused, phone-friendly study companion for the ISC2 AI Security certification objectives. Practice with original questions, learn from every answer, and track your progress.</p>
+      <p class="goal-note"><strong>Your target: December 31, 2026.</strong> The official certification page currently describes the program as in development; verify exam availability and eligibility with ISC2 before scheduling.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="dashboard" aria-label="Study progress">
+      <div class="stat"><div class="stat-label">Questions answered</div><div class="stat-value" id="statAnswered">0</div><div class="stat-detail">Saved on this device</div></div>
+      <div class="stat"><div class="stat-label">Overall accuracy</div><div class="stat-value" id="statAccuracy">—</div><div class="stat-detail">Across all attempts</div></div>
+      <div class="stat"><div class="stat-label">Days to target</div><div class="stat-value" id="statDays">—</div><div class="stat-detail">December 31, 2026</div></div>
+      <div class="stat"><div class="stat-label">Practice bank</div><div class="stat-value" id="statBank">—</div><div class="stat-detail" id="statBankDetail">Loading original items</div></div>
+    </section>
+
+    <div class="layout">
+      <aside class="card" aria-labelledby="setupTitle">
+        <h2 id="setupTitle">Build a practice session</h2>
+        <p class="hint">Choose a length, focus area, and pace. Question order is randomized.</p>
+
+        <label class="field-label" for="questionCount">Questions</label>
+        <select id="questionCount" aria-label="Number of questions"></select>
+        <p class="selection-note" id="selectionNote" aria-live="polite"></p>
+
+        <div class="check-row">
+          <input type="checkbox" id="timed">
+          <label for="timed">Use a timer<small>Optional. The pilot outline describes 160 items in 3 hours.</small></label>
+        </div>
+        <div id="timerSettings" class="row" hidden>
+          <div>
+            <label class="field-label" for="minutes">Minutes</label>
+            <input id="minutes" type="number" min="1" max="300" value="60" inputmode="numeric">
+          </div>
+          <div style="padding-top:25px;color:var(--muted);font-size:12px">Pause is not available during a timed session.</div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="adaptive" checked>
+          <label for="adaptive">Adaptive review<small>Missed concepts return later in the session, with a new scenario.</small></label>
+        </div>
+
+        <label class="field-label">Focus modules <span class="weight">(published exam weights)</span></label>
+        <div class="module-list" id="moduleList"></div>
+        <p class="selection-note">Select one or more domains. Selected domains are weighted to the published outline.</p>
+
+        <button class="button full" id="startButton" type="button">Start practice</button>
+        <button class="button secondary exam-button" id="examButton" type="button">Start 160-question / 3-hour mock</button>
+
+        <div class="readiness">
+          <h3>Accuracy by domain</h3>
+          <div id="domainStats"></div>
+          <details class="coverage-details">
+            <summary>Coverage by outline objective</summary>
+            <p class="coverage-note">Every numbered objective in the published outline is represented. Green means you have practiced it at least twice with 80% or better accuracy. This is a personal study target, not an ISC2 passing score.</p>
+            <div id="objectiveStats"></div>
+          </details>
+        </div>
+      </aside>
+
+      <section class="card quiz" id="quizPanel" aria-live="polite" aria-label="Practice questions">
+        <div class="quiz-empty" id="welcome">
+          <div class="big-icon" aria-hidden="true">✦</div>
+          <h2>Make each practice question count</h2>
+          <p>Every response includes an explanation. Wrong answers are saved so your next sessions can spend more time on topics you have not mastered yet.</p>
+          <div class="disclaimer">
+            <strong>Independent study material.</strong> These are original practice questions based on the publicly available ISC2 AI Security Pilot Exam Outline, effective October 26, 2026. They are not actual, recalled, leaked, endorsed, or predictive exam questions.
+          </div>
+        </div>
+        <div id="questionView" hidden></div>
+        <div id="summaryView" hidden></div>
+      </section>
+    </div>
+
+    <div class="disclaimer">
+      <strong>About certification status:</strong> ISC2's public page currently says it is developing the AI Security certification and plans a pilot exam for invited volunteers. Passing this unofficial practice quiz does not guarantee certification readiness or exam eligibility. Check <a href="https://www.isc2.org/new-ai-certification" target="_blank" rel="noopener noreferrer">ISC2's official AI certification page</a> and the latest <a href="https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/certifications/Certs/ai/EXAMS_AI_Security_Pilot_Exam_Outline.pdf" target="_blank" rel="noopener noreferrer">pilot exam outline</a> for updates.
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+    const MODULES = [
+      { id: 1, title: "AI Concepts & Security Fundamentals", weight: 10 },
+      { id: 2, title: "Governance, Ethics, Risk & Compliance", weight: 17 },
+      { id: 3, title: "Data Management, Privacy & Model Security", weight: 19 },
+      { id: 4, title: "Secure Architecture, Engineering & IAM", weight: 18 },
+      { id: 5, title: "Secure Operations & Incident Response", weight: 19 },
+      { id: 6, title: "AI Threats, Testing & Lifecycle Management", weight: 17 }
+    ];
+    const CASES = {
+      1: [
+        "an image classifier checking manufacturing defects",
+        "a demand forecast trained on historical sales",
+        "an AI assistant answering customer questions",
+        "a speech-recognition service for call centers",
+        "a recommendation engine ranking products",
+        "a fraud detector analyzing transaction patterns",
+        "an autonomous agent that can call business tools",
+        "a medical-imaging model supporting clinicians",
+        "a document search system using vector retrieval",
+        "a sensor model monitoring industrial equipment"
+      ],
+      2: [
+        "a hiring-screening pilot",
+        "a clinical decision-support tool",
+        "an external customer-service chatbot",
+        "a credit-risk scoring model",
+        "a public-sector benefits service",
+        "an internal software-development assistant",
+        "a biometric access-control system",
+        "a safety-critical industrial agent",
+        "a marketing-content generator",
+        "a third-party hosted AI service"
+      ],
+      3: [
+        "a model trained on customer support records",
+        "a clinical dataset containing patient information",
+        "an AI assistant retrieving internal policies",
+        "a financial model using transaction records",
+        "a fine-tuning dataset sourced from a vendor",
+        "a model registry used by several product teams",
+        "a foundation model hosted by a cloud provider",
+        "a vector index containing employee documents",
+        "a dataset assembled from public web sources",
+        "an AI pipeline that retains training snapshots"
+      ],
+      4: [
+        "a cloud-hosted language model",
+        "a RAG assistant connected to internal documents",
+        "an agent that can create support tickets",
+        "a machine-learning training pipeline",
+        "a model-serving API used by customer applications",
+        "an AI service running in a hybrid environment",
+        "a plugin that can query enterprise systems",
+        "a team deploying fine-tuned models weekly",
+        "a workload that uses dedicated accelerators",
+        "an agent-to-agent workflow"
+      ],
+      5: [
+        "a sudden increase in unusual model responses",
+        "an agent making unexpected API calls",
+        "a suspected prompt-injection incident",
+        "a model endpoint leaking sensitive output",
+        "a training pipeline with altered data",
+        "a newly disclosed vulnerability in a model dependency",
+        "a service experiencing token-exhaustion traffic",
+        "a production model behaving differently after an update",
+        "a compromised vector database",
+        "a critical AI service unavailable during an outage"
+      ],
+      6: [
+        "a red-team assessment of a RAG assistant",
+        "an adversarial test of an image classifier",
+        "a review of a third-party foundation model",
+        "a pre-release assessment of an autonomous agent",
+        "a security test of a model deployment pipeline",
+        "a review of training data provenance",
+        "a threat model for a multimodal AI application",
+        "a test of defenses against model extraction",
+        "a change to a fine-tuning dataset",
+        "a staged rollout of a newly trained model"
+      ]
+    };
+    const CORE = [
+      { id:"1-supervised", d:1, topic:"Learning paradigms", scenario:"A labeled dataset contains examples paired with verified outcomes. Which learning approach uses those labels to learn a mapping from inputs to outputs?", answer:"Supervised learning", wrong:["Unsupervised learning","Reinforcement learning","Evolutionary computation"], why:"Supervised learning trains from labeled examples. The label provides the target outcome used to adjust the model.", no:["Unsupervised learning looks for structure in unlabeled data.","Reinforcement learning learns through actions and reward signals.","Evolutionary computation searches candidate solutions through selection and variation."] },
+      { id:"1-unsupervised", d:1, topic:"Learning paradigms", scenario:"Analysts need to group unlabeled records by similarity without known outcome labels. Which approach best fits?", answer:"Unsupervised learning, such as clustering", wrong:["Supervised classification","Reinforcement learning","Rule-based inference only"], why:"Clustering can discover structure in unlabeled examples. It does not require predefined class labels.", no:["Supervised classification requires labeled outcomes.","Reinforcement learning optimizes actions using reward or feedback.","Rules alone do not learn similarity structure from the records."] },
+      { id:"1-reinforcement", d:1, topic:"Learning paradigms", scenario:"An agent learns which actions to take by receiving rewards or penalties after interacting with an environment. Which paradigm is this?", answer:"Reinforcement learning", wrong:["Supervised learning","Unsupervised learning","Transfer learning"], why:"Reinforcement learning trains an agent to choose actions based on feedback, often balancing immediate and future reward.", no:["Supervised learning uses labeled input-output examples.","Unsupervised learning finds patterns without target labels.","Transfer learning reuses knowledge from a previously trained model."] },
+      { id:"1-rag", d:1, topic:"Modern architectures", scenario:"A language model must answer questions using current internal policy documents that change frequently. Which design is the best fit?", answer:"Retrieve relevant, access-controlled documents at answer time using RAG", wrong:["Fine-tune the model on the policies once and never refresh it","Increase the model's parameter count without changing its data sources","Remove document retrieval so answers depend only on pretraining"], why:"Retrieval-Augmented Generation supplies relevant external content at inference time, which can be updated and permission-checked without retraining the base model.", no:["A one-time fine-tune can become stale and may not reliably preserve exact policy text.","More parameters do not provide the current policy content or enforce document permissions.","Pretraining alone does not give the model access to changing private documents."] },
+      { id:"1-finetune", d:1, topic:"Fine-tuning and retrieval", scenario:"A team wants a model to consistently follow a specialized response style, while factual reference material changes every week. Which combination is most appropriate?", answer:"Fine-tune for behavior or style, and use retrieval for frequently changing facts", wrong:["Use retrieval alone to permanently change the model's behavior","Fine-tune on every weekly document update and disable retrieval","Increase the context window and treat it as a substitute for both"], why:"Fine-tuning can adapt behavior or task patterns; retrieval is better suited to supplying current, attributable reference material.", no:["Retrieval can provide examples or instructions but does not itself permanently change model parameters.","Frequent retraining is costly and risks stale or memorized content; disabling retrieval loses freshness.","A larger context window does not guarantee factual grounding, persistent behavior change, or source controls."] },
+      { id:"1-embeddings", d:1, topic:"Embeddings and vector search", scenario:"A semantic search system converts text into numerical representations and finds nearby items in a vector index. What are those representations?", answer:"Embeddings", wrong:["Cryptographic hashes","Access-control lists","Model checkpoints"], why:"Embeddings represent semantic features as vectors so systems can compare similarity in vector space.", no:["Cryptographic hashes are integrity fingerprints, not semantic representations.","Access-control lists describe permissions.","Checkpoints are saved model states."] },
+      { id:"1-context", d:1, topic:"Tokens and context windows", scenario:"A prompt plus retrieved documents exceeds the model's context limit. What is the most appropriate first response?", answer:"Measure token use and reduce or prioritize context while preserving relevant evidence", wrong:["Assume the model will process all text beyond its limit","Disable input validation and send the entire corpus","Increase temperature to make the model remember more context"], why:"Context windows have finite token capacity. Token-aware retrieval, ranking, and summarization help fit the most relevant information.", no:["Content beyond the limit is not reliably available to the model.","Sending an unbounded corpus increases cost and exposure and does not solve the limit.","Temperature affects output variation, not available context capacity."] },
+      { id:"1-hallucination", d:1, topic:"Reliability and uncertainty", scenario:"A model produces a fluent but unsupported factual answer. Which statement best describes the risk?", answer:"The output may be a hallucination; treat it as unverified and validate against trusted sources", wrong:["Fluency proves the answer is accurate","A deterministic prompt guarantees factual correctness","The model's confidence wording is a calibrated probability by default"], why:"Generative models can produce plausible text that is inaccurate or unsupported. Fluent wording is not evidence of correctness.", no:["Fluency is a language-quality cue, not a truth guarantee.","A repeatable prompt does not guarantee correct content.","Confidence language is not necessarily a calibrated probability."] },
+      { id:"1-metrics", d:1, topic:"Evaluation metrics", scenario:"A screening system must avoid missing as many genuinely qualified applicants as possible. Which evaluation measure most directly reflects that goal?", answer:"Recall for the qualified-applicant class", wrong:["Precision alone","Training loss alone","The total number of model parameters"], why:"Recall measures the proportion of actual positive cases correctly identified, so it directly reflects missed qualified applicants.", no:["Precision describes how many predicted positives are truly positive; it does not alone measure missed positives.","Training loss is an optimization measure and may not reflect the operational objective.","Parameter count is not an outcome metric."] },
+      { id:"1-drift", d:1, topic:"Drift and degradation", scenario:"Input patterns shift over time and the model's real-world performance declines. What should the owner do?", answer:"Monitor for drift and reassess the model using current representative data", wrong:["Assume the original validation remains valid indefinitely","Retrain immediately on all newly collected data without review","Increase temperature to compensate for data changes"], why:"Drift can reduce the relevance of prior evaluation. Monitoring and controlled reassessment help determine whether retraining or other treatment is appropriate.", no:["Model and data conditions change; old validation is not permanent evidence.","Unreviewed new data may be low quality, poisoned, or unsuitable for training.","Temperature does not address distribution change."] },
+
+      { id:"2-inventory", d:2, topic:"AI governance", scenario:"Leaders cannot identify which business units use AI, what data their systems process, or who owns the risks. What foundational control should they establish?", answer:"A centralized AI use-case and system inventory with named owners", wrong:["A ban on all experimentation with no discovery process","A list of model vendors only","An annual employee survey as the sole control"], why:"An inventory makes AI use visible and supports ownership, risk tiering, oversight, and reassessment across the organization.", no:["A blanket ban without discovery or exception governance does not establish visibility.","Vendor lists omit internally developed systems, use cases, data, and owners.","A survey is not a reliable system-of-record for deployed AI assets."] },
+      { id:"2-tiering", d:2, topic:"Risk assessment", scenario:"Two proposed AI uses differ sharply in human impact, autonomy, and technical complexity. How should governance prioritize review?", answer:"Use a documented, risk-based assessment that considers impact, autonomy, and context", wrong:["Approve both through the same low-risk checklist","Rank them only by model size","Treat a vendor's assurance statement as the organization's assessment"], why:"Risk tiering should reflect the use case, affected people, consequences, technical complexity, and degree of autonomous action.", no:["A one-size review can miss consequential differences.","Parameter count alone is not a measure of societal or business impact.","Vendor evidence informs but does not replace the organization's own contextual risk assessment."] },
+      { id:"2-bias", d:2, topic:"Responsible AI", scenario:"Testing shows significantly different error rates across protected groups. What is the most responsible next step?", answer:"Investigate causes, assess impact with representative data, and apply and validate mitigation before release", wrong:["Ignore the difference if overall accuracy is high","Remove group identifiers from reports and declare the system fair","Deploy first and rely on affected users to report harm"], why:"Fairness requires evaluating disparate outcomes, understanding causes, and validating proportionate mitigations before consequential use.", no:["Aggregate accuracy can conceal harm concentrated in a subgroup.","Suppressing evidence does not remove bias and makes accountability harder.","Waiting for complaints shifts risk to affected people and may miss silent harms."] },
+      { id:"2-explain", d:2, topic:"Transparency and explainability", scenario:"A consequential AI-assisted decision may be challenged by the person affected. Which governance measure best supports accountability?", answer:"Document the system's purpose, limitations, decision role, and review or appeal path", wrong:["Keep the system's use undisclosed to avoid questions","Publish raw model weights as the only explanation","Allow the model to make final decisions without a responsible owner"], why:"Transparency should be appropriate to the context and help affected people and reviewers understand the system's role, limits, and avenues for recourse.", no:["Concealing use undermines transparency and accountability.","Raw weights are not a usable explanation or appeal mechanism for most affected people.","A consequential decision still requires accountable governance and appropriate human oversight."] },
+      { id:"2-reassessment", d:2, topic:"Risk reassessment", scenario:"A model is updated and begins making higher-impact autonomous decisions than originally approved. What should happen?", answer:"Reassess and reapprove the use because the system's behavior and impact changed", wrong:["Rely on the original approval because the vendor is unchanged","Wait for the next scheduled annual audit","Treat the change as a routine patch with no risk review"], why:"Material model, data, behavior, or autonomy changes are triggers for reassessment because the original risk assumptions may no longer hold.", no:["The same vendor can release a materially different model or service.","Periodic reviews are useful but should not delay action after a material change.","A change in autonomous authority can materially change impact and risk."] },
+      { id:"2-privacy", d:2, topic:"Privacy and IP", scenario:"A team wants to use customer conversations for model improvement, but the original notice did not cover that purpose. What is the best first action?", answer:"Pause the reuse and determine a lawful, transparent basis, consent needs, and data-minimizing alternative", wrong:["Assume public availability or prior collection permits any new use","Copy the data into a training environment before review","Remove names and assume all privacy and IP concerns are resolved"], why:"Purpose limitation, consent or another lawful basis, applicable privacy rules, and intellectual-property rights should be assessed before repurposing data.", no:["Collection for one purpose does not automatically authorize another.","Moving data into a new environment does not establish permission or reduce obligations.","Removing names alone may not prevent re-identification or resolve copyright, purpose, or consent issues."] },
+      { id:"2-vendor", d:2, topic:"Third-party risk", scenario:"Procurement is evaluating a hosted AI service that will process sensitive company data. What should be included before approval?", answer:"Due diligence on security and data handling, contractual protections, incident notice, and clear shared responsibilities", wrong:["Only a comparison of model benchmark scores","A verbal promise that the provider follows industry standards","An assumption that the provider is responsible for every risk"], why:"AI vendor reviews should cover data use and retention, security controls, incident notification, audit evidence, subcontractors, and responsibility boundaries.", no:["Benchmark quality does not establish security, privacy, or contractual suitability.","Assurances should be verified and made enforceable where appropriate.","Customers retain obligations for their use, configuration, access, and oversight."] },
+      { id:"2-human", d:2, topic:"Human oversight", scenario:"An AI service can initiate high-impact actions. Which oversight design is strongest?", answer:"Define an accountable human authority, meaningful review points, and a tested override or stop mechanism", wrong:["Add a human reviewer who cannot pause or override the system","Assume an approval checkbox ensures meaningful oversight","Allow the agent to expand its own authority when confidence is high"], why:"Effective oversight requires authority, sufficient information and time, and practical intervention or override capability.", no:["A nominal reviewer without control is not meaningful oversight.","A checkbox does not ensure the reviewer understands or can challenge an action.","An agent should not grant itself broader permissions based on its own confidence."] },
+      { id:"2-shadow", d:2, topic:"Shadow AI", scenario:"Employees are pasting internal material into unapproved public AI tools. What is the best governance response?", answer:"Create visibility and approved safe-use paths, set clear data rules, and provide role-based training", wrong:["Rely only on blocking a single website","Ignore the use because employees are productive","Respond only with punitive notices and offer no approved alternative"], why:"Sustainable shadow-AI management combines discovery, proportionate controls, usable approved tools, clear policy, and awareness.", no:["Users may move to other tools or routes; a block alone does not address underlying needs.","Untracked data disclosure and vendor exposure remain risks.","Punitive-only approaches can reduce reporting and do not provide a secure workflow."] },
+      { id:"2-audit", d:2, topic:"Audit and accountability", scenario:"An auditor needs to review whether a model's decisions followed approved policy without exposing unnecessary personal data in the audit record. What is the best approach?", answer:"Maintain access-controlled, privacy-conscious decision and control evidence with a defined retention period", wrong:["Keep no records to avoid storing personal data","Log every raw prompt indefinitely for convenience","Use a model-generated explanation as the sole audit evidence"], why:"Auditable governance needs trustworthy records while limiting sensitive content, access, and retention to what is justified.", no:["Without evidence, the organization cannot reliably demonstrate or investigate control operation.","Indefinite raw logs increase privacy and breach exposure and may conflict with retention rules.","Explanations generated after the fact may not prove what the system actually did."] },
+
+      { id:"3-lineage", d:3, topic:"Data governance and lineage", scenario:"A team cannot determine where training examples came from, which transformations were applied, or which model version used them. Which control most directly addresses this gap?", answer:"Maintain dataset provenance, lineage, versioning, and accountable ownership through the data lifecycle", wrong:["Record only the final model's accuracy score","Store one undocumented copy of each dataset","Rely on staff memory to explain transformations"], why:"Lineage and version records provide traceability from data source through transformation and use, supporting integrity, rights management, and incident investigation.", no:["Accuracy does not show data origin or transformation history.","An undocumented copy cannot establish provenance or reproducibility.","Human recollection is incomplete and not a reliable audit trail."] },
+      { id:"3-minimize", d:3, topic:"Privacy by design", scenario:"A model can meet its purpose using a limited subset of customer attributes, but the data pipeline currently collects much more. What should the team do?", answer:"Collect and retain only the attributes needed for the defined purpose", wrong:["Keep all data in case a future model needs it","Collect more identifiers to improve traceability even when unnecessary","Use consent as a reason to ignore minimization"], why:"Data minimization limits exposure and aligns collection with a specified purpose; future hypothetical utility is not a sufficient reason for indefinite collection.", no:["Excess data increases privacy, security, and governance risk.","Unnecessary identifiers increase exposure without a defined need.","Consent does not eliminate the obligation to minimize and protect data."] },
+      { id:"3-dp", d:3, topic:"Privacy-enhancing techniques", scenario:"A team wants aggregate model statistics to reveal less about any one person's training record while retaining useful population-level analysis. Which technique is designed for this tradeoff?", answer:"Differential privacy, with an appropriate privacy budget and utility evaluation", wrong:["Encryption at rest alone","A cryptographic hash of each person's record","Removing direct names while retaining all unique attributes"], why:"Differential privacy adds a quantified privacy guarantee to aggregate analysis, with a tradeoff between privacy and utility that must be managed.", no:["Encryption protects stored data from some access threats but does not limit information revealed by analysis.","A hash is not a privacy guarantee and may be linkable or guessable.","Removing names alone may not prevent re-identification from combinations of attributes."] },
+      { id:"3-poison", d:3, topic:"Training-data integrity", scenario:"A model's behavior changes after a new dataset was ingested from an unverified source. Which investigation is most relevant first?", answer:"Check dataset provenance, integrity, labels, and version history for poisoning or tampering", wrong:["Assume the change is harmless because training completed successfully","Increase the learning rate and rerun training on the same data","Delete audit records to avoid confusing the investigation"], why:"Untrusted or altered examples and labels can poison training. Verify source, integrity, transformations, and the precise version used.", no:["A successful pipeline run proves execution, not data integrity or safety.","Changing optimization settings does not identify or remove malicious data.","Audit records are essential evidence during investigation."] },
+      { id:"3-keys", d:3, topic:"Encryption and key management", scenario:"A team encrypts sensitive AI data at rest. Which additional practice is essential to make the protection operationally sound?", answer:"Protect keys separately, restrict key access, rotate and revoke them through a managed lifecycle", wrong:["Store the decryption key beside the ciphertext with the same permissions","Hard-code the key into the model prompt","Assume encryption removes the need for access controls"], why:"Encryption depends on key confidentiality and lifecycle controls. Separating key access from data access reduces the chance one compromise exposes both.", no:["Co-locating key and ciphertext under identical access weakens the boundary.","A prompt is not a secrets-management mechanism and can leak.","Authorized access still needs least privilege, monitoring, and purpose controls."] },
+      { id:"3-registry", d:3, topic:"Model lifecycle governance", scenario:"A production model must be traceable to an approved version and its associated evaluation evidence. What should the team use?", answer:"A governed model registry with version, owner, approval, lineage, and evaluation records", wrong:["A shared folder containing files with manually chosen names","The latest model available from a public repository","A screenshot of the deployment dashboard"], why:"A governed registry supports controlled publication, traceability, approval status, and reproducible deployment.", no:["A shared folder may not enforce identity, integrity, or approval workflow.","A public model can change or be unverified and does not establish internal approval.","A screenshot is incomplete and does not reliably bind the deployed artifact to its evidence."] },
+      { id:"3-signing", d:3, topic:"Model integrity", scenario:"Before deployment, an operator needs to verify that model weights have not changed since approved validation. Which control is most appropriate?", answer:"Verify a cryptographic signature or trusted hash against the approved artifact", wrong:["Compare the model's natural-language description","Check that the filename matches the approved version","Rerun the model and see whether the outputs look similar"], why:"A trusted signature or hash binds the deployed artifact to an approved version and helps detect unauthorized modification.", no:["Descriptions do not prove binary integrity.","Filenames can be copied or changed without changing artifact contents.","Similar outputs do not establish that the exact approved weights are running."] },
+      { id:"3-extraction", d:3, topic:"Model confidentiality", scenario:"A public inference endpoint allows unlimited queries and returns detailed confidence information. The owner is concerned about model extraction. What control set is most relevant?", answer:"Apply authenticated access, rate and quota limits, output minimization, and anomaly monitoring", wrong:["Publish the model weights to increase transparency","Disable all integrity monitoring","Increase the context window"], why:"Extraction risk can be reduced by limiting query access and volume, minimizing unnecessarily revealing outputs, and detecting suspicious patterns.", no:["Publishing weights removes confidentiality rather than protecting it.","Integrity monitoring detects changes but does not limit extraction through queries.","Context length is unrelated to query-based extraction safeguards."] },
+      { id:"3-erasure", d:3, topic:"Data lifecycle and deletion", scenario:"A valid deletion request concerns a person's data used in a dataset and a trained artifact. What should the organization do first?", answer:"Trace the data through lineage and assess applicable deletion, retraining, or unlearning obligations", wrong:["Promise immediate removal from every model without impact analysis","Delete the source row but leave derived copies untracked","Reject the request because the data was used for training"], why:"Data lineage helps identify source records, derived datasets, and affected models. The organization should assess applicable rights and technically feasible remediation.", no:["The correct treatment depends on law, commitments, system behavior, and whether deletion from model artifacts is required or feasible.","Deleting one source row does not address copies, features, backups, or derived artifacts.","Training use does not by itself remove applicable privacy obligations."] },
+      { id:"3-residency", d:3, topic:"Data sovereignty", scenario:"A dataset is subject to a regional data-residency requirement. A new AI service may process prompts and backups in other regions. What is the appropriate control?", answer:"Map data flows and provider locations, then enforce residency and transfer requirements contractually and technically", wrong:["Check only where the provider's headquarters is located","Assume encryption makes all cross-border transfers permissible","Review residency after the system is in production"], why:"Residency applies to actual processing, storage, backups, and service dependencies—not simply the vendor's headquarters. Verify flows before use.", no:["A provider may process data in many regions regardless of headquarters.","Encryption does not automatically resolve data-transfer restrictions or legal obligations.","Production use can create noncompliant transfers before controls are assessed."] },
+
+      { id:"4-boundary", d:4, topic:"Secure architecture", scenario:"A RAG application retrieves documents and passes them to a model. Which design principle best limits access to information the current user is not authorized to see?", answer:"Enforce identity-aware authorization at retrieval time and validate the user's access to each source", wrong:["Rely only on the model to decide whether to reveal a document","Put all documents in one index and filter only after generating an answer","Assume a prompt instruction is equivalent to an access-control policy"], why:"Authorization should be enforced by trusted application controls before sensitive content enters model context, using the requester's permissions.", no:["Model instructions are not a reliable security boundary.","Filtering after generation may already expose restricted content in the answer.","A prompt can be ignored or manipulated; it does not replace policy enforcement."] },
+      { id:"4-injection", d:4, topic:"AI guardrails", scenario:"Retrieved content may contain attacker-controlled instructions. Which design most directly reduces the chance that this content triggers unauthorized actions?", answer:"Treat retrieved content as untrusted data and enforce tool permissions and action policy outside the model", wrong:["Tell the model to always ignore malicious instructions and add no other control","Allow retrieved text to override system policy if it seems relevant","Hide tool names from the user interface"], why:"Retrieved material is an input trust boundary. Enforce authorization and action constraints in deterministic orchestration or tools, not solely through model instructions.", no:["Prompt instructions alone are not a dependable enforcement boundary.","Untrusted content must not be allowed to change higher-priority policy.","Hiding names does not limit tool capability or authorize actions safely."] },
+      { id:"4-isolation", d:4, topic:"Infrastructure security", scenario:"A model-training workload processes untrusted files and uses high-value accelerators. Which control best reduces impact if the workload is compromised?", answer:"Run it in a hardened, isolated environment with restricted network, storage, and identity access", wrong:["Give the workload broad access so it can recover automatically","Share credentials across training and production environments","Disable resource monitoring"], why:"Isolation and least privilege limit lateral movement and protect other workloads and data if a training process is compromised.", no:["Broad access increases blast radius.","Shared credentials blur boundaries and complicate containment and attribution.","Monitoring is needed to detect abnormal resource or network behavior."] },
+      { id:"4-pipeline", d:4, topic:"MLOps and CI/CD", scenario:"A new model artifact is proposed for production. Which release gate is most defensible?", answer:"Verify artifact provenance and run security, safety, and performance checks against approved thresholds before promotion", wrong:["Deploy automatically whenever training completes","Skip testing if the model has more parameters than the previous one","Allow the training job to approve and deploy its own artifact without independent controls"], why:"Pipeline gates should verify the artifact and require evidence that defined security, safety, and operational criteria have been met.", no:["Successful training does not mean the model is safe or ready for production.","Size is not validation evidence.","Independent approval and separation of duties reduce the chance an unsafe or compromised job promotes itself."] },
+      { id:"4-identity", d:4, topic:"Identity and authentication", scenario:"An autonomous service needs to call a business API. What identity design best supports accountability and containment?", answer:"Give the workload its own managed non-human identity with scoped, revocable credentials", wrong:["Use a shared administrator account used by staff","Embed a long-lived personal access token in the model prompt","Allow anonymous access because the model is internal"], why:"A distinct workload identity enables least privilege, attribution, rotation, monitoring, and rapid revocation without tying actions to a shared human account.", no:["Shared privileged accounts prevent reliable attribution and broaden access.","Prompts may be exposed in logs, output, or context and are not secret stores.","Internal network location does not authenticate or authorize the calling workload."] },
+      { id:"4-abac", d:4, topic:"Authorization models", scenario:"Permissions should depend on user role plus data sensitivity, location, and purpose of the request. Which model best expresses those contextual conditions?", answer:"Attribute-Based Access Control (ABAC)", wrong:["A flat allowlist with no contextual rules","Role-Based Access Control (RBAC) alone with no attributes","Authentication without authorization"], why:"ABAC evaluates attributes of the subject, resource, action, and environment to make contextual access decisions.", no:["A flat allowlist does not express changing contextual conditions.","RBAC organizes permissions by role but may not represent the required context by itself.","Authentication establishes identity; it does not determine permitted actions."] },
+      { id:"4-agency", d:4, topic:"Least privilege and agency", scenario:"An agent can read records, send messages, and approve payments, although most tasks need only read access. What is the best correction?", answer:"Reduce permissions to task-specific minimums and require explicit human approval for high-impact actions", wrong:["Keep broad access but ask the model to be careful","Let the agent decide when it should grant itself additional access","Use one shared high-privilege token for every tool"], why:"Least privilege and human authorization for consequential actions limit excessive agency and reduce the impact of errors or prompt manipulation.", no:["Careful wording does not technically constrain what the agent can do.","An agent must not elevate its own authority.","A shared broad token increases blast radius and weakens accountability."] },
+      { id:"4-mcp", d:4, topic:"Tools and integrations", scenario:"A model can invoke a plugin that changes customer account settings. Which control is most important at the integration boundary?", answer:"Validate each requested action, enforce scoped authorization, and require confirmation for sensitive changes", wrong:["Trust every tool call because the model generated it","Give the plugin unrestricted access to all accounts","Treat a successful API response as proof that the action was authorized"], why:"Tool calls cross from generated output into real actions. The integration must independently validate parameters, identity, authorization, and required human approval.", no:["Model-generated intent may be manipulated or incorrect.","Unrestricted access violates least privilege and increases impact.","An API can accept a request without proving the caller's business authorization was appropriate."] },
+      { id:"4-secrets", d:4, topic:"Secrets management", scenario:"An AI deployment needs credentials to access a data service. Where should those credentials be kept and how should they be delivered?", answer:"Use an approved secrets manager with scoped access, rotation, and runtime delivery", wrong:["Include them in a training dataset for convenience","Store them in source code with the application","Place them in a system prompt so the model can reuse them"], why:"A secrets manager provides controlled storage and lifecycle management, while runtime delivery avoids exposing credentials in source, data, or prompts.", no:["Training data may be retained, copied, or surfaced in outputs.","Source code may be cloned and credentials are difficult to rotate safely.","Prompts can appear in telemetry or outputs and should not contain secrets."] },
+      { id:"4-sandbox", d:4, topic:"Execution controls", scenario:"An agent writes and runs code as part of a task. Which architecture best contains risky or erroneous execution?", answer:"Use a tightly scoped, ephemeral sandbox with resource limits and no unnecessary secrets or network access", wrong:["Run the code in the production host process","Reuse a persistent administrator shell for all agent tasks","Rely on a prompt asking the agent not to make mistakes"], why:"Sandboxing creates an execution boundary that limits persistence, resource use, and access if generated code is unsafe.", no:["Direct production execution exposes business systems to generated code.","A persistent administrator shell creates broad and lasting exposure.","Prompt instructions cannot enforce operating-system isolation or resource controls."] },
+
+      { id:"5-telemetry", d:5, topic:"Monitoring and telemetry", scenario:"Security teams need to investigate AI misuse, but logs may contain personal or confidential content. What is the best logging approach?", answer:"Collect security-relevant events with integrity protection, access controls, and privacy-conscious minimization or masking", wrong:["Log every raw prompt and completion indefinitely with open access","Disable logging to avoid handling sensitive data","Allow users to edit or delete their own security events"], why:"Useful telemetry must support detection and investigation while limiting sensitive content, retention, access, and tampering.", no:["Indefinite unrestricted raw logging increases privacy and breach exposure.","No telemetry undermines threat detection and incident response.","Uncontrolled edits compromise log integrity and evidentiary value."] },
+      { id:"5-runtime", d:5, topic:"Runtime detection", scenario:"An agent suddenly invokes a new administrative API, although its normal tasks use read-only operations. What is the most useful immediate control?", answer:"Alert on the anomalous tool use and identity, then block or require authorization for the high-risk action", wrong:["Wait for a monthly access review","Treat the action as normal because the model requested it","Delete the tool-call log to reduce noise"], why:"Runtime monitoring should correlate identity, tool calls, and expected behavior so suspicious agency can be stopped before impact.", no:["A monthly review is too slow for an active misuse event.","A model request is not proof of authorization.","Tool-call records are critical for investigation and containment."] },
+      { id:"5-contain", d:5, topic:"Incident containment", scenario:"A prompt-injection incident is causing an agent to make unauthorized external calls. What should responders prioritize?", answer:"Contain the active capability by disabling or restricting the agent and affected tools, then preserve evidence", wrong:["Continue operation while asking the model to correct itself","Delete all logs and snapshots immediately","Retrain the model before stopping the active calls"], why:"Containment stops ongoing harm. Restricting tool access, isolating the endpoint, or terminating the agent should be paired with preservation of relevant evidence.", no:["The compromised workflow cannot be trusted to self-correct.","Erasing records destroys evidence and may obstruct root-cause analysis.","Retraining takes time and does not stop current actions."] },
+      { id:"5-evidence", d:5, topic:"Incident forensics", scenario:"Investigators suspect a production model was tampered with. Which evidence should they preserve before rebuilding?", answer:"The deployed model version or hash, configuration, relevant logs, pipeline state, and associated data snapshots", wrong:["Only a screenshot of the current user interface","Only the newest model after retraining","A verbal summary from the operator"], why:"Preserving relevant artifacts and chain of custody enables reproducible investigation of what was deployed, how it was configured, and what data or actions were involved.", no:["A screenshot does not establish artifact integrity or activity history.","Rebuilding may overwrite the state needed to understand the incident.","A verbal account is useful context but not a substitute for technical evidence."] },
+      { id:"5-eradicate", d:5, topic:"Eradication and recovery", scenario:"A poisoned training dataset is confirmed to have affected a deployed model. What is the most appropriate remediation sequence?", answer:"Remove or correct the tainted source, rebuild from trusted data, validate the artifact, and test before redeployment", wrong:["Patch the user interface and leave the model unchanged","Retrain on the same tainted snapshot","Return the model to production immediately after deleting the alert"], why:"Eradication must address the root cause and affected artifacts. Rebuilt models require integrity, safety, and regression validation before return to service.", no:["A UI change does not remediate corrupted model behavior.","Using the contaminated data preserves the cause.","Clearing an alert does not show that the underlying compromise is resolved."] },
+      { id:"5-rollback", d:5, topic:"Recovery and rollback", scenario:"A newly released model causes unacceptable behavior and a trusted prior version is available. What is the safest immediate recovery action?", answer:"Use the approved rollback path to restore the trusted version, then investigate and validate the failed release", wrong:["Keep the new model live while tuning prompts in production","Delete the prior model to prevent confusion","Allow the model to select which version should run"], why:"A tested rollback to a known-good version can restore service while preserving the failed artifact and evidence for investigation.", no:["Live experimentation can extend user impact.","A prior trusted version is valuable recovery evidence and capability.","Version selection should be controlled by authorized operators, not the model itself."] },
+      { id:"5-tabletop", d:5, topic:"Operational readiness", scenario:"Teams have never rehearsed how to respond if a model is stolen or an agent misuses tools. What is the best readiness improvement?", answer:"Run a cross-functional tabletop using realistic AI incident scenarios and update playbooks from the results", wrong:["Wait for a real incident to clarify responsibilities","Train only the model developers and exclude responders","Write a generic plan with no owners, triggers, or actions"], why:"Tabletops expose gaps in communication, authority, containment, and evidence handling before a real event.", no:["Reactive discovery increases risk during an incident.","Response includes security, operations, data, legal, and business roles as appropriate.","A plan needs defined roles, triggers, and executable steps."] },
+      { id:"5-prioritize", d:5, topic:"Vulnerability management", scenario:"A new AI dependency vulnerability affects several systems, but exposure and business impact differ. How should remediation be prioritized?", answer:"Combine severity with exploitability, exposure, affected use, and potential business or human impact", wrong:["Patch systems only in alphabetical order","Prioritize solely by the vendor's headline score","Ignore affected systems with compensating controls without validating them"], why:"Context-aware prioritization focuses response on credible risk and consequences, while tracking mitigations and residual exposure.", no:["Alphabetical order is unrelated to risk.","A headline score may omit the organization's deployment context.","Compensating controls must be validated and residual risk documented."] },
+      { id:"5-circuit", d:5, topic:"Business continuity", scenario:"A critical AI service starts producing unsafe outputs during a high-volume event. What operational safeguard supports a controlled response?", answer:"A tested circuit breaker or kill switch with a defined fallback service or manual process", wrong:["A hidden setting only the model can change","An untested shutdown procedure with no owner","A promise that the service will recover automatically"], why:"A tested circuit breaker lets authorized operators stop risky behavior and transition to a documented fallback while protecting service continuity.", no:["The model should not control its own safety shutdown.","An untested control may fail when needed.","Automatic recovery is not a substitute for a safe, rehearsed response."] },
+
+      { id:"6-threatmodel", d:6, topic:"Threat modeling", scenario:"A new AI application includes data ingestion, model training, retrieval, user access, and external tools. When should the team perform threat modeling?", answer:"Across the whole AI lifecycle and its trust boundaries, then revisit it when material changes occur", wrong:["Only after the first security incident","Only at the public API endpoint","Once before design and never again"], why:"Threat modeling should cover interconnected components and lifecycle changes, including data, model, identity, retrieval, and tool boundaries.", no:["Waiting for an incident misses preventive opportunities.","An endpoint-only view omits upstream and downstream attack paths.","New models, data, dependencies, and capabilities can change the risk."] },
+      { id:"6-evasion", d:6, topic:"Adversarial machine learning", scenario:"Small, carefully chosen input changes cause a classifier to misclassify an otherwise ordinary example. What type of attack is most likely?", answer:"Adversarial evasion at inference time", wrong:["Training-data poisoning","Model extraction","Credential stuffing"], why:"Evasion manipulates inputs at inference to cause incorrect behavior without necessarily changing training data or stealing the model.", no:["Poisoning changes training data or process to influence learned behavior.","Extraction attempts to infer or copy a model through queries.","Credential stuffing targets authentication using reused credentials."] },
+      { id:"6-poison-vs-extract", d:6, topic:"Adversarial ML", scenario:"An attacker injects mislabeled training examples so a model learns a hidden trigger that later produces an attacker-chosen outcome. What is this?", answer:"Data poisoning that may implant a backdoor", wrong:["Model extraction through repeated queries","A denial-of-service attack only","Ordinary concept drift"], why:"Poisoned training examples can manipulate learned behavior; a backdoor is a hidden trigger-to-output behavior introduced through compromised training or model processes.", no:["Extraction seeks to reproduce or learn the model, not alter its training.","Denial of service targets availability rather than learned behavior.","Drift is a change in data or behavior over time, not necessarily attacker-induced poisoning."] },
+      { id:"6-indirect", d:6, topic:"Prompt injection", scenario:"An attacker places instructions inside a web page that the AI assistant later retrieves and summarizes. What attack pattern is this?", answer:"Indirect prompt injection through untrusted retrieved content", wrong:["A direct user prompt injection only","A cryptographic collision","A model inversion attack"], why:"Indirect prompt injection places malicious instructions in content consumed by the model from an external source, rather than only in the user's direct prompt.", no:["The malicious instruction originates in retrieved content, though it may affect the user request.","A cryptographic collision concerns hash properties.","Model inversion attempts to infer sensitive training data."] },
+      { id:"6-redteam", d:6, topic:"Red teaming", scenario:"A red team is asked to assess an agent that can access company systems. What should be established before testing begins?", answer:"Written scope, authorization, objectives, safety limits, test accounts, and escalation procedures", wrong:["An open-ended test against every connected production system","A list of attack strings without rules of engagement","Permission from the model itself"], why:"AI red teaming should be authorized, bounded, and designed to test relevant risks while protecting people, data, and production services.", no:["Unbounded testing can disrupt systems or expose sensitive data.","A list alone does not define permitted actions, impact limits, or reporting.","A model cannot authorize testing of organizational systems."] },
+      { id:"6-finding", d:6, topic:"Assessment findings", scenario:"A model gives an occasional incorrect answer, but the issue cannot be reproduced and no security boundary or protected asset is affected. How should the finding be handled?", answer:"Document evidence and limitations, then distinguish a reliability limitation from a demonstrated security vulnerability", wrong:["Label every incorrect answer a critical vulnerability","Ignore it without recording or assessing impact","Claim the issue is fixed because it did not recur once"], why:"A quality or reliability limitation is not automatically an exploitable security vulnerability. Findings should be reproducible where possible and prioritized by impact and context.", no:["Severity should reflect evidence, exploitability, and consequences.","Even a non-security limitation may warrant product or safety tracking.","A single non-reproduction does not prove remediation."] },
+      { id:"6-mitigate", d:6, topic:"Mitigation validation", scenario:"A new filter is added to reduce unsafe model outputs. What should the team do before declaring the risk addressed?", answer:"Retest the attack cases and run regression tests for bypasses, false positives, and residual risk", wrong:["Assume the filter is effective because it is enabled","Test only benign examples","Remove monitoring once the change is deployed"], why:"Mitigations can fail or create new problems. Regression testing and continuous monitoring help verify effectiveness and identify residual risk.", no:["Configuration presence is not proof of effectiveness.","Benign-only tests do not test the threat the filter is meant to address.","Residual risk and behavior changes need ongoing observation."] },
+      { id:"6-provenance", d:6, topic:"Supply-chain provenance", scenario:"A team receives a model artifact from a vendor and needs assurance it is the reviewed version. What provides the strongest artifact-level verification?", answer:"Verify the artifact's signed provenance or cryptographic digest against a trusted vendor channel", wrong:["Trust a filename and email attachment","Rely only on a sales brochure","Compare the number of files in the download"], why:"A signature or digest obtained through a trusted channel helps verify artifact identity and detect tampering; it should be part of broader vendor due diligence.", no:["Names and attachments can be altered or substituted.","Marketing claims do not verify a specific artifact.","File counts do not establish authenticity or integrity."] },
+      { id:"6-canary", d:6, topic:"Change and release management", scenario:"A newly trained model is ready for production, but its behavior has not been observed at full scale. Which release strategy reduces deployment risk?", answer:"Use a staged or canary rollout with defined monitoring thresholds and a tested rollback", wrong:["Replace all production instances at once with no monitoring","Deploy only to production and decide later what success means","Allow the new model to expand its own traffic"], why:"A staged rollout limits exposure while the team observes behavior against pre-established thresholds and can rapidly reverse the change.", no:["A full replacement increases blast radius.","Success criteria and response plans should be defined before rollout.","Traffic allocation is a controlled deployment decision, not an autonomous model action."] }
+    ];
+
+    const OBJECTIVES = [
+      ["1.1","AI types, ML, neural networks and infrastructure"],["1.2","Generative AI, modern architectures and agents"],["1.3","Limitations, metrics and performance"],
+      ["2.1","AI governance, frameworks and policies"],["2.2","Responsible AI principles and ethics"],["2.3","AI risk management and assessments"],["2.4","Privacy, protection and intellectual property"],["2.5","Third-party and supply-chain risk"],["2.6","Accountability, oversight and auditing"],["2.7","AI security education and awareness"],
+      ["3.1","Data governance, lineage and accountability"],["3.2","Privacy and compliance controls"],["3.3","Training-data and dataset security"],["3.4","Cryptographic and data-protection solutions"],["3.5","Model lifecycle and security governance"],["3.6","Model confidentiality, integrity and availability"],["3.7","AI data and model supply-chain risk"],
+      ["4.1","AI architecture and secure design"],["4.2","AI infrastructure and platforms"],["4.3","Secure data and model pipelines"],["4.4","AI guardrails and controls"],["4.5","AI identification and authentication"],["4.6","Authorization and access controls"],["4.7","Identity lifecycle and auditing"],
+      ["5.1","AI SecOps and operational readiness"],["5.2","Monitoring, logging and telemetry"],["5.3","Runtime threats and misuse"],["5.4","Vulnerability and asset posture"],["5.5","Incident response and containment"],["5.6","Investigation, eradication and forensics"],["5.7","Recovery, continuity and post-incident review"],
+      ["6.1","AI threat modeling and intelligence"],["6.2","Secure AI development and change management"],["6.3","Supply chain, procurement and provenance"],["6.4","AI security testing and red teaming"],["6.5","Assessment findings and reporting"],["6.6","Mitigation design and validation"]
+    ].map(([id, title]) => ({ id, title }));
+
+    const OBJECTIVE_BY_ID = {
+      "1-supervised":"1.1","1-unsupervised":"1.1","1-reinforcement":"1.1",
+      "1-rag":"1.2","1-finetune":"1.2","1-embeddings":"1.2","1-context":"1.2",
+      "1-hallucination":"1.3","1-metrics":"1.3","1-drift":"1.3",
+      "2-inventory":"2.1","2-tiering":"2.3","2-bias":"2.2","2-explain":"2.2","2-reassessment":"2.3","2-privacy":"2.4","2-vendor":"2.5","2-human":"2.6","2-shadow":"2.6","2-audit":"2.6",
+      "3-lineage":"3.1","3-minimize":"3.2","3-dp":"3.2","3-poison":"3.3","3-keys":"3.4","3-registry":"3.5","3-signing":"3.6","3-extraction":"3.6","3-erasure":"3.2","3-residency":"3.1",
+      "4-boundary":"4.1","4-injection":"4.4","4-isolation":"4.2","4-pipeline":"4.3","4-identity":"4.5","4-abac":"4.6","4-agency":"4.6","4-mcp":"4.1","4-secrets":"4.5","4-sandbox":"4.4",
+      "5-telemetry":"5.2","5-runtime":"5.3","5-contain":"5.5","5-evidence":"5.6","5-eradicate":"5.6","5-rollback":"5.7","5-tabletop":"5.1","5-prioritize":"5.4","5-circuit":"5.7",
+      "6-threatmodel":"6.1","6-evasion":"6.1","6-poison-vs-extract":"6.1","6-indirect":"6.1","6-redteam":"6.4","6-finding":"6.5","6-mitigate":"6.6","6-provenance":"6.3","6-canary":"6.2"
+    };
+
+    function makeQuestion(id, d, objective, topic, scenario, answer, wrong, why, no) {
+      return { id, d, objective, topic, scenario, answer, wrong, why, no };
+    }
+
+    const EXTRA = [
+      makeQuestion("1-deep-cnn",1,"1.1","Deep learning and neural networks","A vision system must recognize spatial patterns in manufacturing images. Which architecture is commonly suited to this task?","A Convolutional Neural Network (CNN)",["A recurrent neural network designed only for sequences","A vector database","A policy engine"],"CNNs are commonly used to learn spatial features in image data.",["Recurrent architectures are designed around sequential relationships.","A vector database stores and retrieves representations; it is not a neural-network architecture.","A policy engine evaluates rules and access decisions."]),
+      makeQuestion("1-transformer",1,"1.1","Neural-network architectures","A language model needs to relate words across a long passage in parallel. Which architecture family is most associated with this capability?","Transformers using attention mechanisms",["A convolution-only image pipeline","A relational database","A fixed decision tree"],"Transformers use attention to model relationships among tokens and are foundational to many modern language models.",["Convolutions are useful for local spatial patterns but are not the defining architecture here.","A database stores structured records rather than learning token relationships.","A decision tree is a different model family."]),
+      makeQuestion("1-hardware",1,"1.1","AI hardware","A team is planning capacity for large-scale model training. Which infrastructure consideration is most directly relevant?","Accelerator availability, memory capacity and bandwidth, and workload requirements",["Only the number of user accounts","The model's display name","The number of policy documents in the HR portal"],"Training workloads are sensitive to accelerator compute and memory capacity; plan infrastructure against the actual workload.",["Identity count is not a direct measure of training capacity.","A display name provides no capacity information.","An unrelated document count does not size the training workload."]),
+      makeQuestion("1-types",1,"1.1","AI types and ecosystem","An organization compares a narrow classifier, a general-purpose foundation model, and a rules engine. What is the most accurate way to classify these systems?","By their capabilities, training or inference approach, intended use, and dependencies in the AI ecosystem",["Treat every automated system as the same type of AI","Classify them only by vendor","Classify them only by the amount of data they use"],"AI systems differ in capabilities, architecture, development, deployment, and dependencies; risk assessment should reflect those characteristics.",["The systems may have substantially different behavior and risks.","Vendor identity alone does not describe the system or its use.","Data volume alone is not a meaningful classification scheme."]),
+      makeQuestion("1-multimodal",1,"1.2","Multimodal AI","An assistant accepts text, images, and audio. Which security review is most complete?","Assess each input and output modality, cross-modal data flows, and their shared tools and trust boundaries",["Test only typed text because the model also supports text","Assume images and audio cannot contain attacker-controlled instructions","Review only model accuracy"],"Multimodal systems introduce distinct ingestion, interpretation, privacy, and output risks across modalities and their interactions.",["Text-only testing misses image and audio attack paths.","Non-text content can carry malicious or sensitive content.","Accuracy alone does not assess security, privacy, or abuse."]),
+      makeQuestion("1-prompt",1,"1.2","Prompt engineering","A team uses a carefully worded prompt to stop a model from disclosing restricted records. What is the correct security conclusion?","Prompt wording can guide behavior but must not replace authorization and data-access controls",["A detailed prompt is a guaranteed security boundary","Prompts make retrieval permissions unnecessary","Prompt instructions prevent all model hallucinations"],"Prompts influence behavior, but they are not deterministic access-control mechanisms; enforce permissions outside the model.",["A model can misunderstand or be manipulated despite prompt instructions.","Retrieval must enforce the user's actual authorization.","Prompting does not guarantee factual correctness."]),
+      makeQuestion("1-agent-memory",1,"1.2","Agentic AI and session persistence","An agent's memory persists across user sessions. Which risk should be explicitly assessed?","Cross-session data leakage, stale or poisoned memory, retention, and user isolation",["Only model inference latency","The public model's parameter count","Whether memory has a human-readable filename"],"Persistent memory can retain sensitive or malicious content and may cross session or user boundaries; govern retention and access.",["Latency alone does not capture persistence risks.","Model size does not determine memory isolation.","A filename does not protect memory data."]),
+      makeQuestion("1-lora",1,"1.2","Fine-tuning methods","A team needs to adapt a foundation model with a smaller training footprint. Which technique is an example of parameter-efficient fine-tuning?","Low-Rank Adaptation (LoRA)",["Differential privacy","Rate limiting","Vector similarity search"],"LoRA adapts a model using low-rank trainable components rather than updating every parameter.",["Differential privacy is a privacy technique, not a fine-tuning method.","Rate limiting controls request volume.","Vector search retrieves similar items."]),
+      makeQuestion("1-collapse",1,"1.3","Model collapse","A team repeatedly trains a model on uncurated synthetic outputs from earlier model generations. What long-term risk should it consider?","Model collapse and loss of diversity or fidelity in generated data",["Guaranteed improvement in factual grounding","Automatic protection from bias","Removal of all distribution-shift risk"],"Repeatedly training on model-generated data without adequate curation can degrade the distribution and quality of future models.",["Synthetic data does not guarantee factual grounding.","Synthetic data can reproduce or amplify bias.","This practice does not eliminate shifts in data or behavior."]),
+      makeQuestion("1-nondeterminism",1,"1.3","Reliability and uncertainty","The same model and prompt sometimes produce different valid outputs. How should a high-impact workflow account for this behavior?","Measure output variability and uncertainty, set acceptance criteria, and add suitable human review",["Assume the first output is always correct","Treat variability as proof of malicious compromise","Remove testing because results are not identical"],"Generative systems can be non-deterministic; evaluate distributions and consequences rather than assuming exact repeatability.",["A single output does not establish reliability.","Variability can be expected and is not by itself evidence of compromise.","Repeated and statistical evaluation is useful even when outputs vary."]),
+      makeQuestion("1-humanloop",1,"1.3","Human-in-the-loop operations","A system will recommend actions to a human operator. What makes human-in-the-loop oversight meaningful?","The reviewer has context, time, competence, and authority to reject or change the recommendation",["A person is copied on a report after the action completes","The system records a human's name without showing the recommendation","The operator must approve every result instantly without an override"],"Meaningful human oversight requires a real opportunity and authority to intervene, supported by appropriate information and competence.",["Post-action notification is not pre-action oversight.","A name alone does not show informed review.","A forced rubber stamp is not meaningful control."]),
+      makeQuestion("1-evaluation",1,"1.3","Benchmarks and evaluation","A team reports a strong benchmark score but plans to deploy into a different population and workflow. What should it do next?","Validate with representative, use-specific data and metrics tied to the deployment's risks",["Assume the benchmark proves production readiness","Compare only parameter counts","Skip post-deployment monitoring"],"Benchmarks provide bounded evidence; local validation should reflect the intended users, data, operating conditions, and consequences.",["A benchmark may not represent the deployment context.","Parameter count is not a performance or safety guarantee.","Real-world behavior can shift after deployment and must be monitored."]),
+
+      makeQuestion("2-frameworks",2,"2.1","Governance frameworks","A security leader wants a repeatable process to govern AI risks across organizational functions. Which action is most appropriate?","Select and tailor a recognized AI risk or management framework, define accountable owners, and integrate it with existing governance",["Adopt a framework name without assigning owners","Use ordinary IT change control as the only AI governance","Allow each team to define incompatible risk terms"],"Frameworks such as the NIST AI RMF or ISO/IEC 42001 can structure governance, but require organizational tailoring and accountability.",["A framework without implementation or ownership is ineffective.","AI governance includes data, model behavior, human impact, and lifecycle issues beyond conventional IT changes.","Shared definitions and governance enable enterprise risk visibility."]),
+      makeQuestion("2-policy",2,"2.1","Policies and roles","An organization has AI principles but no operational rules for data use, review, or deployment. What should governance add?","Approved policies, standards, procedures, roles, and exception paths that translate principles into controls",["A second high-level principles document only","An informal chat channel","A model card written only after an incident"],"Policies and procedures make governance actionable by assigning duties and defining repeatable controls and escalation paths.",["Repeating principles does not specify operational responsibilities.","An informal channel is not a controlled governance process.","Documentation should be part of the lifecycle, not only incident response."]),
+      makeQuestion("2-sustainability",2,"2.2","Societal impact and sustainability","A proposed AI service offers modest efficiency gains but has substantial energy use and may shift harms to an underserved community. What should the impact review do?","Evaluate social, environmental, and distributional tradeoffs against the use case's benefits and alternatives",["Measure only the model's response speed","Assume efficiency gains outweigh all external costs","Exclude affected communities from the assessment"],"Responsible AI assessment includes broader societal effects, sustainability, and who receives benefits or bears harms.",["Latency does not capture social or environmental impact.","Tradeoffs require evidence and context, not an automatic assumption.","Affected people and relevant stakeholders can reveal material impacts."]),
+      makeQuestion("2-impact",2,"2.3","Impact assessments","An autonomous agent can approve refunds and suspend accounts. Which risk factor is especially important when tiering this use case?","Potential human and business impact, scale, reversibility, and the agent's decision authority",["The model's display color","The number of prompt examples in a demo","The vendor's marketing category"],"Impact and autonomy affect the blast radius and consequences of error or misuse; assess reversibility and affected people.",["Visual design does not characterize risk.","A demo prompt count is not a risk-tier basis.","Marketing categories are not a contextual assessment."]),
+      makeQuestion("2-gdpr",2,"2.4","Regulatory compliance","A proposed AI workflow processes personal data for a new purpose. What should the organization establish before deployment?", "Applicable legal basis, purpose, transparency, data-subject rights, and controls for the processing context",["That a model vendor has a privacy policy","That the data was technically accessible","That output quality exceeds a benchmark"],"Privacy obligations depend on the purpose and context of processing. Map applicable requirements and rights before using personal data.",["A vendor policy does not determine the organization's legal basis.","Technical accessibility does not establish lawful or appropriate use.","Accuracy does not satisfy privacy requirements."]),
+      makeQuestion("2-aibom",2,"2.5","AI supply chain","A vendor proposes a model built from third-party models, datasets, and components. Which procurement artifact best improves dependency visibility?", "An AI Bill of Materials or equivalent inventory covering model, data, software, and relevant hardware dependencies",["A product brochure","A list of the vendor's executives","A single accuracy certificate"],"An AI Bill of Materials supports dependency visibility and supply-chain assessment across components, data, and models.",["Marketing material is not a dependency inventory.","Executive names do not describe technical dependencies.","An accuracy result does not identify components or their provenance."]),
+      makeQuestion("2-contract",2,"2.5","Procurement and shared responsibility","A cloud AI provider processes company data and has a security incident. Which contract provision most directly supports a timely response?", "Defined incident notification timelines, cooperation, evidence access, and responsibility allocation",["A promise to notify when convenient","A clause prohibiting all customer audits","An accuracy guarantee with no security terms"],"AI contracts should make incident notice and cooperation actionable and clarify which party performs each control.",["Unbounded notification timing may be too late to meet response duties.","Some form of assurance or evidence rights is important for oversight.","Accuracy terms do not govern incident response."]),
+      makeQuestion("2-label",2,"2.6","AI interaction transparency","A business publishes synthetic audio that could reasonably be mistaken for a real person. What governance control should be considered?", "Label or disclose synthetic content in a way appropriate to the context and audience",["Remove all provenance information","Assume listeners can always detect synthetic audio","Use disclosure only in internal test environments"],"Appropriate labeling supports transparency and helps audiences understand AI-generated or manipulated content.",["Removing provenance reduces traceability.","Synthetic content can be difficult to identify reliably.","Public-facing use is where disclosure may be especially relevant."]),
+      makeQuestion("2-training",2,"2.7","Education and awareness","A company delivers annual AI awareness training but does not know whether employees can safely use approved tools. What should it measure?","Role-based competence and behavior, using assessments and risk indicators to improve the program",["Training attendance alone","The number of slides in the course","A single company-wide satisfaction score"],"Training effectiveness should be tied to role-specific skills and safer behavior, not attendance alone.",["Attendance does not show knowledge or behavior change.","Course length is not an outcome measure.","Satisfaction may be useful but does not establish competence."]),
+
+      makeQuestion("3-ownership",3,"3.1","Data ownership and accountability","A dataset is used by multiple AI teams, but no one can approve its classification or permitted uses. Which governance role should be clarified?","A data owner or controller accountable for classification, permitted use, and stewardship responsibilities",["The model's end user","The GPU administrator","The person who last downloaded the file"],"Clear ownership and stewardship make data decisions, quality, and permitted use accountable.",["An end user does not necessarily own the data or authorize reuse.","Infrastructure administration does not establish data governance.","Downloading a file does not create authority over it."]),
+      makeQuestion("3-sovereignty",3,"3.1","Data sovereignty","A cross-border model service processes records in several regions. What should the data-flow assessment include?","Collection, inference, storage, backup, support access, and downstream processing locations",["Only the primary database region","Only where the model was trained","Only the billing address of the provider"],"Data-residency obligations can apply across the full processing chain, including backups and support access.",["Other copies and processing may occur elsewhere.","Training location is only one part of the lifecycle.","Billing location does not establish data location."]),
+      makeQuestion("3-classification",3,"3.1","Classification and provenance","A new dataset mixes public text, personal data, and synthetic records. What is the best first governance step?","Classify and tag records by sensitivity and provenance before approving their use",["Treat the entire dataset as public because some records are public","Train first and inspect the outputs later","Remove source metadata to simplify processing"],"Classification and provenance tagging support lawful use, appropriate protection, and traceability through the lifecycle.",["A public subset does not make all other records public.","Post-training review is too late to prevent inappropriate use.","Source metadata may be necessary for provenance and rights management."]),
+      makeQuestion("3-synthetic",3,"3.3","Synthetic data trustworthiness","A team proposes replacing restricted real records with synthetic data. Which statement is most accurate?","Synthetic data still needs validation for privacy leakage, bias, provenance, and utility",["Synthetic data is automatically anonymous and unbiased","Synthetic data never contains memorized training examples","Synthetic data needs no integrity or quality controls"],"Synthetic data may preserve sensitive patterns or introduce bias and errors; validate its origin, privacy properties, and fitness for use.",["Synthetic generation does not automatically guarantee anonymity or fairness.","A model can memorize or reproduce source content.","Synthetic datasets still need provenance and integrity controls."]),
+      makeQuestion("3-dlp",3,"3.4","DLP and semantic filtering","An AI input channel can receive confidential source code and personal data. Which control helps detect and limit inappropriate sensitive content flows?","Apply data-loss prevention and context-aware input/output filtering with approved handling rules",["Rely only on model refusal language","Use a larger context window","Turn off all event monitoring"],"DLP and semantic filtering can identify sensitive content and apply policy before it is sent to or returned from AI services.",["A refusal response does not prevent sensitive input from leaving the boundary.","Context capacity is unrelated to data-loss prevention.","Monitoring supports detection and accountability."]),
+      makeQuestion("3-encryption",3,"3.4","Data protection states","Which statement correctly describes protecting AI data across its lifecycle?","Use appropriate encryption and access controls for data at rest, in transit, and, where required, in use",["Encrypt only stored backups and ignore API traffic","Treat a private cloud network as equivalent to encryption","Assume encryption prevents authorized users from misusing data"],"Data can be exposed while stored, transmitted, or processed; select controls for each state and threat model.",["Unprotected API traffic can expose data in transit.","Network location alone is not encryption.","Encryption does not replace authorization, monitoring, and purpose limits."]),
+      makeQuestion("3-modelcard",3,"3.5","Model documentation","Which record helps users and reviewers understand a model's intended uses, limitations, evaluation, and risks?","A model card or equivalent governed model documentation",["A marketing slogan","A list of unrelated infrastructure assets","A prompt library without model details"],"Model cards document important model characteristics and support informed use, review, and governance.",["A slogan does not provide meaningful limitations or evaluation.","Infrastructure lists describe assets, not model purpose and behavior.","Prompts alone do not describe the model or its approved use."]),
+      makeQuestion("3-watermark",3,"3.6","Model integrity and provenance","An organization wants to help identify model-generated content and trace a released model artifact. Which approach may contribute to this goal?","Use appropriate watermarking or fingerprinting alongside artifact integrity and provenance controls",["Rely on a filename alone","Publish an undocumented copy of model weights","Treat watermarking as a substitute for access control"],"Watermarking or fingerprinting may support identification, but should complement integrity, provenance, and access controls.",["Filenames are not reliable identifiers.","Undocumented distribution weakens provenance and confidentiality.","Watermarks do not authorize or restrict access."]),
+      makeQuestion("3-availability",3,"3.6","Model availability","A public model endpoint is being overwhelmed by requests that exhaust expensive inference resources. Which controls best protect availability?", "Apply authentication, rate limits, quotas, usage monitoring, and graceful degradation",["Permit unlimited anonymous queries","Expose detailed model weights to reduce request load","Disable service health checks"],"Rate limiting and quota enforcement control resource use; monitoring and graceful degradation support resilient service.",["Unlimited access invites resource exhaustion.","Model weight disclosure does not limit request volume.","Health checks help detect service degradation."]),
+      makeQuestion("3-dataset-vendor",3,"3.7","Dataset supply-chain risk","A third-party dataset has no source documentation or licensing terms. What should happen before using it for training?","Verify provenance, authenticity, rights, quality, and applicable vendor assurances",["Assume open access means unrestricted use","Use it and remove the source attribution","Trust the dataset because it is large"],"Dataset supply-chain review should establish provenance, authenticity, legal rights, and quality before ingestion.",["Public accessibility does not automatically grant all reuse rights.","Removing attribution does not cure missing rights or provenance.","Size is not a quality, integrity, or legal assurance."]),
+
+      makeQuestion("4-zerotrust",4,"4.1","Zero Trust and defense in depth","A model is deployed inside a corporate network. Which security assumption is most consistent with Zero Trust?","Verify each identity, request, and resource access explicitly rather than trusting network location",["Trust all internal model traffic by default","Disable identity checks for service-to-service calls","Use a perimeter firewall as the only control"],"Zero Trust emphasizes explicit verification and least privilege for each access path, including internal AI services.",["Internal location does not guarantee a request is safe.","Service identities need authentication and authorization.","Defense in depth uses multiple controls, not only perimeter filtering."]),
+      makeQuestion("4-buildbuy",4,"4.1","Build-versus-buy","A team is choosing between a hosted AI service and self-managed deployment. Which comparison is most useful?", "Assess data sensitivity, control needs, provider assurance, operational capability, cost, latency, and shared responsibility",["Choose solely by lowest model inference price","Assume self-hosting eliminates all security risk","Assume a hosted provider owns every customer obligation"],"Build-versus-buy should balance the use case's security, privacy, assurance, operational, and business requirements.",["Price alone omits material risk and capability factors.","Self-managed systems still require secure operations and governance.","Responsibility is shared and depends on configuration and contract."]),
+      makeQuestion("4-physical",4,"4.2","Physical and environmental security","An organization operates on-premises AI accelerators. Which risk belongs in its infrastructure review?","Physical access, power, cooling, fire protection, rack security, and hardware lifecycle",["Only the model's training accuracy","Only prompt-injection testing","Only the vendor's public website"],"AI infrastructure depends on physical and environmental controls as well as logical security.",["Accuracy does not protect hardware or facilities.","Prompt testing addresses a different layer.","A website review is not an infrastructure assessment."]),
+      makeQuestion("4-data-pipeline",4,"4.3","Pipeline integrity","A transformation job modifies training data before fine-tuning. Which control best supports reproducibility and tamper detection?","Version and validate inputs and transformations, record lineage, and gate promotion on integrity checks",["Overwrite source data after every run","Keep no records to simplify the pipeline","Allow transformation code to change without review"],"Pipeline lineage and validation help prove which data and code produced each model artifact and detect unauthorized changes.",["Overwriting destroys source evidence and reproducibility.","Records are needed for audit and response.","Unreviewed code changes create a supply-chain and integrity risk."]),
+      makeQuestion("4-unlearning",4,"4.3","Data unlearning","A product requirement may require removing the influence of a data subject's records from a trained artifact. What should the design team consider early?","Whether the pipeline supports traceability, retraining or unlearning, and validation that the remedy is effective",["Assume deleting the source file changes existing model weights","Wait until the model is retired to assess feasibility","Use a prompt instruction to forget the record"],"Unlearning and retraining can be technically challenging; data lineage and lifecycle design help evaluate and validate feasible remedies.",["Deleting a file does not alter a model already trained on it.","Retrofitting may be costly or infeasible after deployment.","Prompting does not reliably remove learned influence from model parameters."]),
+      makeQuestion("4-loadtest",4,"4.4","Functional and load testing","Before exposing an agent to production traffic, what test set is most complete?","Functional, security, exception, stress, performance, and load tests against agreed acceptance thresholds",["A single happy-path demonstration","A prompt review with no execution tests","A benchmark score from a different system"],"The outline calls for functional, performance, load, stress, and exception testing to validate behavior under realistic conditions.",["A happy path misses failure and adversarial cases.","Prompt review alone does not validate runtime controls.","A different system's score is not deployment evidence."]),
+      makeQuestion("4-mfa",4,"4.5","Authentication","A human administrator can change model access policies. Which identity control helps reduce risk from stolen passwords?", "Use federated identity with MFA and centrally managed authentication policies",["Share one administrator login across the team","Use an API key in place of human authentication","Disable sign-in logs"],"Federated identity and MFA strengthen authentication and centralize lifecycle and policy management.",["Shared accounts weaken accountability.","API keys are not a substitute for human MFA.","Sign-in logs support audit and detection."]),
+      makeQuestion("4-jit",4,"4.6","Just-in-time access","An engineer needs temporary access to production model weights to investigate an issue. Which approach best limits standing privilege?", "Grant approved, time-limited, least-privilege access and revoke it automatically after the task",["Grant permanent administrator access","Share another engineer's credentials","Allow access without an auditable approval"],"Just-in-time access limits duration and scope while maintaining authorization and auditability.",["Permanent privilege increases exposure.","Credential sharing breaks attribution and control.","Approval and evidence are important for sensitive access."]),
+      makeQuestion("4-lifecycle",4,"4.7","Identity lifecycle","A service agent is retired, but its API credentials remain active. What is the correct identity-lifecycle action?", "Deprovision the agent identity and revoke its tokens, secrets, and associated permissions",["Keep credentials for possible future use","Rename the agent but retain its access","Rely on the agent not to call the API"],"Deprovisioning must remove access paths and credentials when a workload or agent is retired.",["Unused credentials remain exploitable.","Renaming does not remove permissions.","A retired identity cannot be trusted to enforce its own deactivation."]),
+
+      makeQuestion("5-release",5,"5.1","Operational readiness","A model's reject rate and human-override behavior are safety-critical. What should release criteria include?", "Defined, measurable thresholds and a documented response when behavior falls outside them",["A subjective expectation that operators will notice","No reject threshold so the model can maximize throughput","Approval only from the model developer"],"Release requirements should establish operational baselines, including human override and reject thresholds where relevant.",["Subjective expectations are difficult to test or enforce.","Throughput should not override safety requirements.","Independent accountable roles help manage release risk."]),
+      makeQuestion("5-siem",5,"5.2","Security event correlation","AI telemetry shows unusual tool calls, while identity logs show a new service token. What improves detection and investigation?", "Correlate AI events with identity, API, infrastructure, and threat-intelligence data in the security monitoring workflow",["Keep each log in a separate unsearchable system","Review only model completions","Delete identity logs after successful authentication"],"Correlating signals across AI and enterprise security systems helps establish context and detect multi-stage misuse.",["Isolated logs hinder correlation and response.","Completions alone omit identity and tool execution context.","Authentication records may be needed to investigate abuse."]),
+      makeQuestion("5-logintegrity",5,"5.2","Log integrity","An administrator could alter AI audit logs after a suspected incident. Which control best preserves their evidentiary value?", "Use access-restricted, tamper-evident logging with synchronized timestamps and documented handling",["Allow each operator to edit entries","Store logs only on the monitored host","Disable time synchronization"],"Restricted and tamper-evident records, reliable timestamps, and handling procedures support forensic reliability.",["Editable evidence may be unreliable.","A compromised host may allow an attacker to alter local logs.","Unsynchronized times complicate event reconstruction."]),
+      makeQuestion("5-posture",5,"5.4","AI asset posture","The organization has no record of model versions, exposures, or unresolved vulnerabilities. What capability should it establish?", "Maintain an AI asset and vulnerability register and continuously review exposure and remediation status",["Track only incidents that already caused loss","Replace vulnerability assessment with annual awareness training","Assume open-source components are maintained by the organization"],"A posture register supports ownership, prioritization, remediation tracking, and assurance across AI assets and dependencies.",["Reactive incident lists do not show unresolved exposure.","Awareness training does not assess technical vulnerabilities.","Open-source use does not automatically create a maintainer relationship."]),
+      makeQuestion("5-taxonomy",5,"5.5","Incident classification","Responders receive reports of jailbreaks, data poisoning, model theft, and tool misuse. Why use an AI-specific triage taxonomy?", "It helps classify distinct AI incident patterns and route them to the right response and specialist teams",["It guarantees every report is a confirmed breach","It replaces impact assessment","It eliminates the need for incident evidence"],"A taxonomy improves consistent triage and escalation, while evidence and impact analysis still determine severity and response.",["A report can be a false alarm or limitation.","Impact and context remain essential.","Evidence is required for investigation and decisions."]),
+      makeQuestion("5-routes",5,"5.5","Incident escalation","A suspected model compromise involves a third-party dataset, production infrastructure, and possible regulated data. Which escalation is most appropriate?", "Coordinate security operations, AI or data owners, engineering, legal, privacy, and compliance as warranted",["Send it only to the model's vendor","Keep legal and privacy teams uninformed until recovery","Ask the model to identify who should respond"],"AI incidents can cross technical, data, contractual, and regulatory boundaries; use predefined multidisciplinary escalation paths.",["The vendor may assist but does not replace internal response.","Early specialist involvement supports appropriate evidence and obligations.","The model cannot decide organizational accountability."]),
+      makeQuestion("5-rootcause",5,"5.6","Root-cause analysis","After an AI incident is contained, what should investigators do to prevent recurrence?", "Reconstruct the timeline and attack path, identify root causes, eradicate them, and test the remediation",["Close the incident once the endpoint is offline","Attribute the event publicly before evidence is reviewed","Retrain without preserving affected versions or data"],"Investigation should establish how the incident occurred and whether eradication and regression tests address the root cause.",["Containment alone does not resolve the underlying vulnerability.","Attribution needs evidence and careful review.","Evidence must be preserved before remediation changes artifacts."]),
+      makeQuestion("5-bcdr",5,"5.7","Business continuity and recovery","A critical AI service relies on a vector store and a model endpoint. What should a continuity plan cover?", "Dependencies, trusted backups or checkpoints, recovery objectives, tested fallbacks, and restoration validation",["Only the model vendor's status page","A backup with no restoration test","A plan that assumes the vector store is disposable"],"AI recovery depends on multiple components and requires tested restoration, integrity checks, and business-aligned fallback arrangements.",["Provider status alone does not restore the full service.","Untested backups may be unusable or corrupted.","Retrieval data may be essential to the service and must be considered."]),
+
+      makeQuestion("6-stride",6,"6.1","Threat-modeling methods","A team needs a structured way to identify threats such as spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. Which method is a direct fit?", "STRIDE threat modeling",["A/B testing","Differential privacy","A model card"],"STRIDE is a threat categorization method covering those threat classes.",["A/B testing compares variants or outcomes.","Differential privacy is a privacy technique.","A model card documents model characteristics."]),
+      makeQuestion("6-maestro",6,"6.1","AI threat modeling","A threat model must account for multiple agents, orchestration, tools, and AI-specific trust boundaries. What is a suitable approach?", "Use an AI-focused method such as MAESTRO and adapt it to the system architecture",["Apply only a network firewall checklist","Use a model benchmark as the threat model","Exclude non-human identities"],"AI-focused threat modeling can help surface agentic and multi-component risks when tailored to the actual system.",["A network-only checklist misses model, data, identity, and tool paths.","Benchmarks evaluate performance, not attack paths.","Service and agent identities are important threat actors and trust boundaries."]),
+      makeQuestion("6-insider",6,"6.1","Threat actors","An employee with authorized access deliberately changes labels in a training dataset. How should the threat model classify this risk?", "An insider threat involving data integrity and potential poisoning",["A benign model limitation only","A purely external availability attack","A harmless annotation disagreement by default"],"An authorized insider can intentionally tamper with training data; assess motive, access, integrity controls, and downstream impact.",["Intentional integrity compromise is not merely model quality variation.","Availability is not the primary described impact.","Intent and evidence must be investigated rather than assumed harmless."]),
+      makeQuestion("6-aidlc",6,"6.2","AI development lifecycle","Security reviews occur only after a model is fully trained and deployed. What is the better lifecycle approach?", "Integrate security, privacy, validation, and change controls across data, training, evaluation, release, and operation",["Move security checks to the end of the project","Use development and production credentials interchangeably","Skip reviews for model and dataset updates"],"A secure AI development lifecycle embeds controls throughout the pipeline and governs changes as components evolve.",["Late reviews make issues more costly and may miss design flaws.","Environment separation and least privilege reduce exposure.","Model and data changes can materially affect risk."]),
+      makeQuestion("6-license",6,"6.3","Procurement and licensing","A foundation model is technically suitable, but its license and training-data rights are unclear. What should the organization do?", "Resolve licensing, permitted-use, data ownership, and legal or regulatory conditions before acquisition or deployment",["Assume public availability permits commercial use","Accept technical performance as a substitute for legal review","Remove attribution to avoid license obligations"],"AI procurement should assess rights, ownership, usage terms, and legal constraints alongside security and performance.",["Public access does not imply unrestricted reuse.","Performance does not address legal obligations.","Removing attribution does not resolve licensing conditions."]),
+      makeQuestion("6-scope",6,"6.4","Assessment scope","An AI red team is preparing to test a RAG system used for HR policies. What should the test plan prioritize?", "Threat scenarios for retrieval authorization, malicious documents, sensitive-data exposure, and tool or output behavior",["Only generic password guessing","Only load testing unrelated to the use case","Prompts copied from an unrelated chatbot assessment"],"Testing should reflect the architecture, data sensitivity, threat model, and realistic abuse paths of the system.",["Password testing alone misses the RAG-specific risks.","Load tests may be useful but do not cover the defined security objectives.","Unrelated prompts may not exercise this system's architecture or risks."]),
+      makeQuestion("6-atlas",6,"6.5","Framework mapping","A confirmed AI security weakness must be communicated to technical teams and leadership. What improves consistency and actionability?", "Document reproducible evidence, impact, severity rationale, and relevant mappings such as MITRE ATLAS or OWASP LLM guidance",["Report only a raw severity number","Use framework names without describing evidence","Send identical technical detail to every audience"],"Evidence and impact support remediation; framework mappings aid comparison, while communication should be tailored to stakeholder needs.",["A number alone does not explain the issue or actions.","Mappings do not replace evidence and context.","Technical and nontechnical stakeholders need appropriately tailored explanations."]),
+      makeQuestion("6-adversarialtraining",6,"6.6","Mitigation techniques","A classifier is vulnerable to adversarial examples. Which mitigation should be evaluated as part of a defense-in-depth plan?", "Consider adversarial training and input validation, then validate the residual risk with independent testing",["Assume encryption at rest prevents inference-time evasion","Remove model monitoring","Treat one successful mitigation test as permanent proof"],"Adversarial training may improve robustness for defined threats but needs complementary controls and ongoing validation.",["Storage encryption does not directly prevent crafted inference inputs.","Monitoring helps detect residual or emerging behavior.","Threats and distributions change, so validation should continue."])
+    ];
+
+    CORE.push(...EXTRA);
+
+    const EXTRA2 = [
+      makeQuestion("1-deep-evolution",1,"1.1","Deep learning and evolutionary computation","A team is comparing a neural network that learns layered representations with an evolutionary search over candidate solutions. Which statement distinguishes them?","Deep learning optimizes layered neural representations; evolutionary computation searches candidate solutions using selection and variation",["Both terms mean supervised learning from labeled examples","Evolutionary computation is a type of encryption","Deep learning requires a human to label every inference"],"Deep learning uses multi-layer neural networks; evolutionary computation iteratively evolves candidate solutions.",["Neither term is synonymous with supervised learning.","Evolutionary computation is an optimization approach, not encryption.","Inference does not ordinarily require human labeling."]),
+      makeQuestion("1-rnn",1,"1.1","Neural-network architectures","A task depends on ordered sequences, such as speech or time-series data. Which architecture was designed to model sequential dependencies?","A Recurrent Neural Network (RNN)",["A vector index","A static firewall rule","A convolutional architecture used only for images"],"RNNs process sequential information by carrying state across steps, although transformer models are also common for sequence tasks.",["A vector index retrieves representations rather than modeling sequences.","A firewall rule is not a neural-network architecture.","Convolutional models can process sequences in some designs but are not the described recurrent architecture."]),
+      makeQuestion("1-gpu-tpu",1,"1.1","AI hardware infrastructure","A team must choose between general-purpose accelerators and specialized AI hardware. What should guide the decision?","Benchmark the target workload and assess accelerator compatibility, memory, throughput, availability, and operational constraints",["Choose solely by vendor name","Assume every accelerator has identical memory behavior","Choose the device with the highest theoretical peak number without testing"],"AI hardware selection should reflect real workload characteristics, memory needs, software support, supply, and operational requirements.",["A brand alone does not establish fit.","Accelerators differ in memory capacity, bandwidth, and software support.","Peak theoretical performance may not translate into workload performance."]),
+      makeQuestion("1-nlp",1,"1.2","Natural language processing","A language pipeline splits text into tokens, encodes them, and predicts or classifies content. Which description best fits these operations?","They are natural-language-processing steps that transform text into model-readable representations",["They are all identity-authentication controls","They encrypt the text end to end","They guarantee the model's output is factual"],"Tokenization and representation are common NLP building blocks that prepare language for model processing.",["They do not authenticate users.","Tokenization is not encryption.","Text representation does not guarantee truth."]),
+      makeQuestion("1-vector-db",1,"1.2","Vector databases","A RAG service retrieves semantically similar chunks from a vector database. Which control should be enforced in addition to similarity ranking?","Apply user authorization and data filters to retrieved records before adding them to model context",["Trust similarity scores to enforce confidentiality","Allow the model to see all records and ask it to hide restricted ones","Use the vector database as the source of identity truth"],"Similarity ranking is a retrieval function, not an access-control decision. Enforce permissions before content reaches the model.",["Semantic similarity does not determine user entitlement.","Model instructions cannot reliably protect data already placed in context.","Identity and authorization should come from trusted identity and policy services."]),
+      makeQuestion("1-agent-approval",1,"1.2","Agentic AI","An agent can plan several actions and delegate work to another agent. Which capability should be governed explicitly?","Delegation boundaries, persistent state, tool permissions, and human approval for consequential actions",["Only the first user prompt","The agent's visible name","Whether the agents use identical fonts"],"Agentic workflows can persist state, call tools, and delegate; each step and handoff needs bounded authority and accountability.",["Later actions may differ from the initial prompt.","A name does not constrain capability.","Presentation has no bearing on delegated authority."]),
+      makeQuestion("1-tokens-cost",1,"1.2","Token management","A public endpoint accepts extremely long prompts and bills for token consumption. Which control reduces cost and denial-of-service risk?","Set input and output token limits, request quotas, and usage monitoring",["Increase the context window without limits","Disable authentication to reduce latency","Return full retrieved documents in every response"],"Token caps and quotas limit resource consumption and make unusual usage detectable.",["Unlimited context increases potential cost and exhaustion.","Unauthenticated access makes abuse easier.","Oversized outputs consume more tokens and can expose excess data."]),
+      makeQuestion("1-uncertainty",1,"1.3","Uncertainty and performance","A model's confidence signal has not been calibrated for the deployment population. How should operators use it?","Treat it as an unverified signal until calibration and decision thresholds are validated on representative data",["Treat every score above 50% as a guarantee","Use the score as a replacement for monitoring","Assume confidence is comparable across all models"],"Confidence outputs may not be calibrated or comparable; validate their meaning and thresholds in the intended context.",["A numeric score is not a guarantee of correctness.","Monitoring detects changes that a confidence score may miss.","Different models can produce scores with different meanings."]),
+
+      makeQuestion("2-regulations",2,"2.1","Regulations and standards","A team is asked whether the EU AI Act, GDPR, NIST AI RMF, and ISO/IEC 42001 are interchangeable. What is the best response?","They serve different legal or management purposes; map applicable obligations and use standards or frameworks to structure controls",["They are all voluntary product certifications","A framework automatically satisfies every legal duty","Only the model provider needs to understand them"],"Regulation and standards differ in scope and legal effect. Organizations must determine applicability and map controls to obligations.",["These instruments have different status and purposes.","Using a framework does not automatically establish legal compliance.","Organizations remain responsible for their own applicable duties."]),
+      makeQuestion("2-itgovernance",2,"2.1","AI and IT governance","Why may traditional IT governance need AI-specific extensions?","AI introduces data and model lifecycle, changing behavior, explainability, human impact, and autonomous-action risks",["AI systems never use IT infrastructure","Traditional governance is legally prohibited for AI","AI outputs are always deterministic"],"AI governance builds on IT controls but also addresses model behavior, data, drift, impact, and human oversight.",["AI depends on IT infrastructure and controls.","IT governance remains relevant and should be integrated.","AI outputs may be probabilistic or variable."]),
+      makeQuestion("2-roles",2,"2.1","Governance roles","A use case has competing product, security, and ethics concerns. What supports accountable decisions?","Define decision rights and escalation among business, AI, security, privacy, and ethics roles",["Let the most senior developer make every decision","Leave ownership unassigned to preserve flexibility","Ask the model to arbitrate governance disputes"],"Clear roles such as system owners, security leaders, privacy or ethics officers, and AI champions support accountable governance.",["Seniority alone does not provide all relevant expertise or authority.","Unassigned ownership makes oversight and escalation unreliable.","A model cannot assume organizational accountability."]),
+      makeQuestion("2-safety-inclusion",2,"2.2","Responsible AI principles","A product performs well for most users but excludes people with disabilities and creates unsafe edge cases. Which principles should the review emphasize?","Inclusiveness, safety, reliability, and fairness alongside overall performance",["Only throughput","Only intellectual-property protection","Only model availability"],"Responsible AI includes inclusion, safety, reliability, fairness, and other principles; aggregate performance can hide harms.",["Throughput alone does not address user harm.","IP protection is important but not the issue described.","Availability alone does not ensure safe or inclusive use."]),
+      makeQuestion("2-risk-map",2,"2.3","AI risk mapping","A risk register lists model risks but does not connect them to affected assets, people, or controls. What should be improved?","Map each risk to the use case, affected stakeholders, attack paths, existing controls, and residual risk",["Replace risk analysis with a benchmark score","Record only risks already exploited","Remove stakeholder impact to simplify scoring"],"Risk mapping connects technical threats to assets, people, controls, and consequences so treatment can be prioritized.",["A benchmark is not an end-to-end risk assessment.","Proactive risk management includes plausible unexploited risks.","Impact to affected stakeholders is central to contextual assessment."]),
+      makeQuestion("2-treatment",2,"2.3","Risk treatment","A high-risk AI use case cannot be brought within the organization's risk tolerance with current controls. What should governance consider?","Apply additional treatment, restrict or redesign the use, transfer or accept residual risk through authorized governance, or stop it",["Proceed because development costs are already incurred","Hide the assessment until launch","Accept the risk automatically because the model is accurate"],"Risk treatment should be proportionate and authorized; options include mitigation, restriction, redesign, informed acceptance, or not proceeding.",["Sunk cost does not make a use safe.","Concealment undermines accountability and informed decisions.","Accuracy does not eliminate privacy, safety, or security risk."]),
+      makeQuestion("2-ip",2,"2.4","Intellectual property","A training dataset includes copyrighted text with unclear permission for model training. What should the organization do?","Review source rights, license terms, permitted use, attribution, and legal requirements before training",["Assume publicly accessible means free of restrictions","Remove author names and proceed","Rely only on model quality tests"],"Copyright and licensing questions should be assessed before use; public accessibility alone does not settle rights.",["Public access does not automatically grant training or redistribution rights.","Removing names does not resolve copyright ownership or license conditions.","Quality testing is unrelated to legal permission."]),
+      makeQuestion("2-retention",2,"2.4","Retention and deletion","A team keeps prompts and training copies indefinitely even though the business purpose has ended. What is the appropriate governance action?","Apply documented retention limits and secure deletion or de-identification procedures to data and derived copies",["Keep all records forever for possible future training","Delete only the visible dashboard while retaining raw logs and snapshots","Let each model decide when to discard its data"],"Retention and deletion controls should follow purpose, legal obligations, and the complete data lifecycle, including derived copies.",["Indefinite storage increases risk and may conflict with requirements.","Deletion must include relevant copies and downstream artifacts.","Lifecycle decisions require accountable governance, not model discretion."]),
+      makeQuestion("2-confidential-compute",2,"2.5","Confidential computing","A provider processes sensitive workloads on shared infrastructure. What assurance is relevant to protecting data while it is being processed?","Evaluate trusted execution or confidential-computing controls, their threat model, and independent assurance",["Rely only on disk encryption","Assume shared infrastructure is isolated by contract alone","Use a model card"],"Confidential computing can help protect data in use, but its implementation, attestation, threat model, and assurance must be reviewed.",["Disk encryption primarily protects stored data.","Contractual language alone does not technically isolate workloads.","A model card is not an infrastructure isolation control."]),
+      makeQuestion("2-audit-scope",2,"2.6","AI audit","An internal review must check for drift, bias, policy compliance, and business outcomes. What evidence should auditors compare?","Approved requirements and baselines against access-controlled model, decision, data, change, and outcome records",["Only vendor marketing claims","Only a current model output","Only an attendance roster for AI training"],"A meaningful audit compares approved controls and intended outcomes against reliable operational evidence across the lifecycle.",["Marketing is not operational evidence.","One output cannot show ongoing control or outcomes.","Training attendance does not prove system compliance."]),
+      makeQuestion("2-skills",2,"2.7","Skills assessment","Operators are expected to approve AI recommendations but have not been tested on model limitations or escalation. What should the organization do?","Assess role-specific competence and provide targeted training before granting operational authority",["Assume general cybersecurity training is sufficient","Remove all human review","Measure course completion only"],"Role-based competence and gap analysis help ensure people can safely oversee AI workflows.",["General training may not cover AI-specific limitations and duties.","Removing oversight may increase risk.","Completion does not show ability to perform the role."]),
+
+      makeQuestion("3-chain",3,"3.1","Chain of custody","Training data is transferred between a vendor, a processing team, and a model pipeline. What supports trustworthy chain of custody?","Record source, transfer, access, transformation, version, and integrity evidence at each handoff",["Keep only the final dataset filename","Permit undocumented edits during transfer","Remove source identifiers before recording provenance"],"Chain-of-custody records support authenticity and accountability throughout data movement and transformation.",["A filename does not establish who handled or changed the data.","Undocumented edits weaken integrity and reproducibility.","Provenance should be captured before removing identifiers needed for traceability."]),
+      makeQuestion("3-tokenization",3,"3.2","Data protection techniques","An application needs to preserve a stable reference to a sensitive identifier without exposing its original value to routine analytics. Which technique may fit?", "Tokenization, with the token mapping stored and protected separately",["Reversible encryption with the key embedded in prompts","A plain cryptographic hash treated as irreversible for every input","Differential privacy applied to a single raw identifier"],"Tokenization replaces a sensitive value with a surrogate while restricting access to the mapping; it is not the same as anonymization.",["Embedding the key exposes the protected value.","Hashes can be vulnerable to guessing or linkage and do not always anonymize.","Differential privacy is designed for aggregate analysis, not individual-value substitution."]),
+      makeQuestion("3-regulations",3,"3.2","Privacy and compliance controls","A model handles health and payment-card data. What should determine the privacy controls?","Identify applicable obligations such as HIPAA or PCI DSS and implement controls for the specific data flow and use",["Assume GDPR is the only relevant law everywhere","Rely on a generic privacy notice","Classify the data as public because the model is internal"],"Applicable controls depend on data type, geography, role, and processing context; healthcare and payment data may invoke specific requirements.",["Multiple regimes may apply in different contexts.","A notice alone does not implement technical and organizational controls.","Internal deployment does not change the sensitivity of the records."]),
+      makeQuestion("3-labels",3,"3.3","Dataset integrity","A training pipeline lets an analyst modify labels after validation without creating a new dataset version. What is the primary concern?","Unauthorized label changes can tamper with training data and must be access-controlled, versioned, and auditable",["The model will become deterministic","The labels are protected because the source file still exists","Label changes affect only presentation"],"Label integrity can change model behavior; control modifications and preserve version history and approvals.",["Label tampering does not determine output determinism.","An unchanged source does not prove the active copy was not modified.","Labels influence learning, not just display."]),
+      makeQuestion("3-dspm",3,"3.4","Data Security Posture Management","An organization has sensitive information spread across cloud buckets, vector stores, and training pipelines. What capability helps discover and assess this exposure?","Data Security Posture Management (DSPM) across relevant AI data stores and flows",["A model benchmark","A public bug tracker","A prompt style guide"],"DSPM helps discover, classify, and assess sensitive data exposure across storage and processing environments.",["Benchmarks assess model behavior rather than data posture.","A bug tracker is not a data-discovery control.","Prompt style does not locate sensitive stores."]),
+      makeQuestion("3-byok",3,"3.4","Key management","A customer requires control of encryption keys for a hosted AI service. Which arrangement should be evaluated?","Bring Your Own Key or customer-managed keys with scoped use, rotation, revocation, and tested recovery",["A static shared provider key with no rotation","A key placed in an application log","Disabling key access auditing"],"Customer-managed keys can improve control when implemented with lifecycle, access, availability, and audit safeguards.",["Static shared keys are difficult to contain and rotate.","Logs may expose secrets.","Key-use auditing supports oversight and incident response."]),
+      makeQuestion("3-sanitize-storage",3,"3.4","Media sanitization","A high-density storage device holding sensitive model artifacts is decommissioned. Which process is appropriate?","Use a validated sanitization method, such as cryptographic erasure where applicable, and retain disposal evidence",["Delete the directory listing only","Move the device to an unlocked storage room","Assume device failure erases all data"],"Decommissioning should make residual data unrecoverable using a validated method suited to the media and retain evidence.",["Deleting directory entries may leave recoverable data.","Physical access increases exposure.","Failed media can still contain recoverable information."]),
+      makeQuestion("3-updates",3,"3.5","Model updates and rollback","A provider silently changes a hosted model version and output behavior shifts. What should the service owner require?","Version-change notice, impact assessment, regression testing, approval, and a rollback or mitigation path",["Accept every provider update without evaluation","Disable all monitoring to avoid false alarms","Rely on the original model card forever"],"Model updates can change behavior and risk; change control, testing, communication, and rollback help manage those changes.",["Unreviewed updates can introduce new behavior or vulnerabilities.","Monitoring is needed to detect change effects.","Documentation must reflect current versions and conditions."]),
+      makeQuestion("3-openmodel",3,"3.7","Foundation-model supply chain","A public foundation model is downloaded for internal fine-tuning. Which risk assessment is still required?","Verify source and artifact integrity, license, known vulnerabilities, training provenance where available, and maintenance status",["Assume open source means safe and maintained","Review only output fluency","Skip malware and dependency checks because weights are data"],"Open or public availability does not guarantee integrity, safety, rights, provenance, or ongoing maintenance.",["Open-source projects vary in governance and maintenance.","Fluency does not evaluate supply-chain risk.","Model files and their loaders or dependencies can introduce security risks."]),
+
+      makeQuestion("4-tradeoffs",4,"4.1","Architecture tradeoffs","A team chooses between a fast opaque model and a slower model that provides more useful explanations for a consequential workflow. How should it decide?","Assess the use case's risk, explainability needs, latency, cost, and human-review requirements with stakeholders",["Optimize latency alone","Choose the most explainable model regardless of task performance","Let the vendor select without documenting requirements"],"Architecture tradeoffs should be explicit and risk-based, considering performance, explainability, cost, and impact.",["Speed alone can undermine safety or accountability.","Explanations do not compensate for inadequate task performance or fit.","The organization remains accountable for its design decision."]),
+      makeQuestion("4-accelerator",4,"4.2","Accelerator isolation","Several teams share accelerator hardware for training and inference. What should the platform design address?","Workload isolation, tenant separation, resource quotas, data cleanup, and side-channel or access risks",["Assume accelerator memory is always cleared automatically","Share privileged host access across tenants","Use one unrestricted workload identity"],"Shared accelerator environments require isolation and lifecycle controls to prevent cross-workload access and resource abuse.",["Memory and device behavior must be validated, not assumed.","Broad host access weakens tenant separation.","Shared identities obstruct least privilege and attribution."]),
+      makeQuestion("4-container",4,"4.3","MLOps packaging","A model is distributed in a container image. What should the secure pipeline verify before promotion?","Image provenance, dependency and vulnerability status, configuration, secrets handling, and signed artifact identity",["Only the container's display tag","That the image starts on a developer laptop","That all embedded credentials are accessible"],"Containerized deployment adds software dependencies and configuration that must be validated and traceable.",["Tags can be mutable or misleading.","Local startup does not establish production security.","Secrets should not be embedded or broadly accessible."]),
+      makeQuestion("4-outputfilter",4,"4.4","Input and output handling","A model can return personal data copied from retrieved content. Which control can reduce accidental disclosure?", "Apply output data-loss and policy checks before releasing content, with an escalation path for ambiguous cases",["Trust the model's own assertion that its answer is safe","Apply filtering only to user inputs","Publish raw output and correct it later"],"Output controls can detect and block sensitive or disallowed content before it crosses the application boundary.",["Self-assessment by the model is not a reliable enforcement control.","Sensitive data may enter through retrieval and emerge in output.","Post-publication correction may not undo disclosure."]),
+      makeQuestion("4-m2m",4,"4.5","Machine-to-machine authentication","An AI service calls an internal API without a human present. Which authentication approach best supports secure machine-to-machine access?","Use a managed workload identity or short-lived signed credentials with audience and scope restrictions",["Reuse a human password indefinitely","Send an unauthenticated request from the corporate network","Put a permanent token in model context"],"Machine identities and short-lived scoped credentials provide authentication, accountability, and containment for service calls.",["Human passwords are not appropriate workload credentials.","Network location does not authenticate a machine.","Model context can be logged or exposed and is not a secret store."]),
+      makeQuestion("4-sod",4,"4.6","Separation of duties","The same agent can alter training data, approve a model, and deploy it. What control reduces the risk of a single failure or compromise?","Separate high-impact duties and require independent authorization for promotion or sensitive changes",["Give the agent more permissions to reduce friction","Remove approval records","Allow the agent to approve its own changes"],"Separation of duties reduces the chance that one identity or compromised workflow can make and approve a high-impact change.",["More privilege increases blast radius.","Approval evidence is important for accountability.","Self-approval defeats the control objective."]),
+      makeQuestion("4-accessreview",4,"4.7","Identity auditing","A quarterly review finds inactive AI service identities with broad permissions. What should the owner do?","Revalidate each identity's purpose and owner, remove unused access, and record review evidence",["Retain all permissions to avoid disruption","Review only human accounts","Disable audit records after review"],"Periodic review and identity posture management identify stale non-human access and support least privilege.",["Unused access can be abused and should be justified.","AI workloads and agents also have identities.","Audit evidence demonstrates that the review occurred and actions were taken."]),
+
+      makeQuestion("5-configdrift",5,"5.1","Configuration management","A model endpoint's serving parameters change outside the approved release pipeline. Which capability helps identify this operational risk?","Configuration baselines, change records, and drift monitoring with an owner and response procedure",["Rely on developers to remember settings","Monitor only model accuracy annually","Disable automated update records"],"Configuration management and drift tracking identify unauthorized or unintended operational changes.",["Memory is not reliable change control.","Accuracy alone may not reveal configuration changes.","Update records are needed for traceability and rollback."]),
+      makeQuestion("5-privacylogs",5,"5.2","Privacy-preserving telemetry","Prompt logs are needed for threat detection but may contain sensitive personal data. What is a balanced approach?","Minimize and mask sensitive fields, restrict access, set retention, and preserve security-relevant event metadata",["Collect full raw prompts forever","Remove all event metadata","Make logs visible to every analyst"],"Privacy-conscious telemetry retains useful security signals while reducing collection, access, and retention of sensitive content.",["Raw indefinite logs create avoidable exposure.","Removing all metadata can impair detection and investigation.","Broad access increases misuse and disclosure risk."]),
+      makeQuestion("5-secrets",5,"5.3","Runtime compromise","An agent unexpectedly returns a secret in its output. What should monitoring and responders examine?","Recent prompts and retrievals, identity and tool calls, secret-store access, output paths, and containment options",["Only the user-interface color","Only aggregate model accuracy","The secret after it has been rotated, with no event review"],"Secret exposure may result from prompt injection, retrieval, overprivileged identity, or logging; trace the path and contain it.",["Presentation does not explain a secret leak.","Aggregate accuracy does not identify exposure paths.","Rotation is important but does not establish root cause or scope."]),
+      makeQuestion("5-patch",5,"5.4","AI dependency patching","A vulnerable open-source library is embedded in an AI pipeline, but immediate patching could disrupt production. What is the best response?","Assess exposure and impact, apply a tested patch or compensating restriction, and track residual risk to closure",["Ignore it because the model itself is proprietary","Patch production without testing or rollback","Assume the open-source maintainer will fix the deployed system"],"Prioritize and remediate dependencies based on context, using testing and compensating controls when an immediate patch is unsafe.",["Proprietary models still depend on vulnerable components.","Untested changes may cause outages or new weaknesses.","The organization must manage its deployed dependency and exposure."]),
+      makeQuestion("5-agentkill",5,"5.5","Agent containment","An agent is making unauthorized tool calls and has delegated work to child agents. What containment action is most complete?","Suspend the orchestration pipeline, revoke relevant identities and tokens, terminate child agents, and preserve state and logs",["Disable only the parent user interface","Ask each agent to stop without revoking access","Delete the deployment and its evidence"],"Containment must address active execution, delegated agents, credentials, and evidence across the workflow.",["A hidden or API path may remain active.","Instructions do not revoke technical capability.","Evidence is needed to investigate and safely recover."]),
+      makeQuestion("5-attribution",5,"5.6","Incident attribution","An investigation finds an unfamiliar external IP address and a suspicious training change. What is the appropriate approach to threat-actor attribution?","Preserve evidence, test competing explanations, and communicate confidence and uncertainty before attributing",["Name an actor based on one indicator","Treat geographic location as proof of identity","Skip attribution analysis because the model was involved"],"Attribution is uncertain and should be based on corroborated evidence with confidence levels; premature claims can mislead response.",["One indicator may be shared or spoofed.","IP geolocation does not establish a person or organization.","AI involvement does not remove the need for careful evidence-based analysis."]),
+      makeQuestion("5-decommission",5,"5.7","Secure decommissioning","An AI service is retired but still has model artifacts, credentials, vector indexes, and backups. What should the closure plan include?","Revoke identities, preserve required evidence, sanitize or delete data and artifacts per policy, and verify disposal",["Delete only the public endpoint","Leave credentials active in case the service returns","Discard records without checking retention requirements"],"Secure decommissioning covers identities, data stores, artifacts, backups, legal retention, and verified sanitization.",["Other service components remain exposed after endpoint removal.","Dormant credentials remain a security risk.","Retention duties and evidence needs should be assessed before disposal."]),
+
+      makeQuestion("6-pasta",6,"6.1","Threat-modeling methods","A security team needs a business-impact-driven threat analysis that walks through attack scenarios and risk. Which methodology is commonly used for that purpose?","PASTA (Process for Attack Simulation and Threat Analysis)",["Precision and recall analysis","Role-Based Access Control","A confusion matrix"],"PASTA is a risk-centric threat-modeling methodology; it complements architecture-specific analysis.",["Precision and recall evaluate model classification behavior.","RBAC manages authorization.","A confusion matrix summarizes classification outcomes."]),
+      makeQuestion("6-tokenexhaust",6,"6.1","Availability threats","An attacker sends repeated maximum-length requests to exhaust inference capacity and token budgets. What is the primary threat?","Resource-exhaustion denial of service",["Model inversion","Data provenance failure","Non-repudiation"],"Expensive or excessive requests can exhaust compute or token budgets and deny service to legitimate users.",["Model inversion seeks sensitive information from model outputs.","Provenance concerns origin and lineage.","Non-repudiation concerns evidence that an action occurred."]),
+      makeQuestion("6-change",6,"6.2","AI change management","A training dataset changes, but the model version label does not. What release control is most important?","Version and approve the dataset change, capture lineage, and rerun relevant security and performance validation",["Treat data changes as non-material","Keep the old validation report without checking its scope","Deploy without recording which data version was used"],"Data changes can alter model behavior and must be traceable and included in lifecycle change control.",["Training data is a material model dependency.","Prior validation may not apply to a changed dataset.","Traceability is needed for reproducibility and incident response."]),
+      makeQuestion("6-vendor-assurance",6,"6.3","Vendor assurance","A provider claims its AI platform is secure. What evidence should procurement request and evaluate?","Relevant independent assurance reports, scope and exceptions, penetration-test or certification evidence, and AI-specific control details",["A verbal statement that the system is safe","A certification logo without scope or date","Only a benchmark result"],"Assurance evidence must be current, relevant to the service and data flow, and understood with its limitations.",["Verbal claims are difficult to validate.","A logo alone does not show scope, exclusions, or current status.","Benchmarks do not establish security controls."]),
+      makeQuestion("6-ai-redtool",6,"6.4","AI-assisted security testing","A team uses an AI-powered tool to find attack paths in its own system. What is still required?","Human oversight, scoped authorization, validation of tool-generated findings, and safe handling of test data",["Accept every generated finding as confirmed","Allow the tool to test any connected system","Provide unrestricted production credentials"],"AI-assisted tools can accelerate testing but may produce false positives or unsafe actions and must operate within authorized scope.",["Findings require evidence and reproducibility.","Testing authorization does not extend automatically to other systems.","Unrestricted credentials create unnecessary risk."]),
+      makeQuestion("6-severity",6,"6.5","Assessment triage","Two findings have the same generic severity rating, but one is remotely exploitable in a critical workflow and the other requires privileged local access to a test system. How should they be prioritized?","Consider exploitability, reproducibility, exposure, affected assets, and business impact in context",["Treat identical generic ratings as identical risk","Prioritize only by discovery date","Ignore business impact"],"Severity scores are inputs; contextual prioritization should consider how an issue can be exploited and what it affects.",["Context can materially change practical risk.","Age alone does not determine impact or exposure.","Business impact is essential to risk decisions."]),
+      makeQuestion("6-reporting",6,"6.5","Stakeholder reporting","A technical assessment found a reproducible data-exposure path. How should results be communicated to executives and engineers?","Give both audiences the impact and priority, with technical reproduction and remediation details for implementers",["Send only raw logs to executives","Send only a simplified headline to engineers","Omit uncertainty and limitations"],"Clear, audience-appropriate reporting preserves evidence and remediation detail while conveying business consequences and confidence.",["Executives need implications and decisions, not only raw logs.","Engineers need reproducible evidence and technical actions.","Limitations and uncertainty make findings more accurate and actionable."]),
+      makeQuestion("6-data-validation",6,"6.6","Targeted mitigation","A poisoning assessment found that untrusted records enter training without validation. Which mitigation addresses the root cause most directly?","Add source and schema validation, integrity checks, provenance controls, and review gates before training",["Add a user-facing refusal message only","Increase inference rate limits","Hide the dataset name"],"Preventing untrusted or altered data from entering the pipeline addresses the identified poisoning path.",["Refusal behavior does not protect training-data integrity.","Inference limits address request volume, not dataset poisoning.","Hiding names does not validate provenance or content."])
+    ];
+
+    CORE.push(...EXTRA2);
+
+    const STORE_KEY = "ai-security-study-lab-v1";
+    const DEADLINE = new Date("2026-12-31T23:59:59");
+    const $ = (id) => document.getElementById(id);
+    let appData = { attempts: 0, correct: 0, concepts: {}, byDomain: {}, byObjective: {} };
+    let quiz = null;
+    let tickHandle = null;
+    let toastHandle = null;
+    let storageAvailable = true;
+    let bank = [];
+
+    function buildBank() {
+      let n = 0;
+      return MODULES.flatMap((module) => {
+        const questions = CORE.filter((core) => core.d === module.id);
+        const itemQuota = module.weight * 5;
+        const baseVariants = Math.floor(itemQuota / questions.length);
+        const extraVariants = itemQuota % questions.length;
+        return questions.flatMap((core, index) => {
+          const variantCount = baseVariants + (index < extraVariants ? 1 : 0);
+          return CASES[core.d].slice(0, variantCount).map((context, variantIndex) => ({
+            ...core,
+            objective: core.objective || OBJECTIVE_BY_ID[core.id],
+            key: `${core.id}-${variantIndex + 1}`,
+            context,
+            number: ++n
+          }));
+        });
+      });
+    }
+
+    function safeLoad() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object" && parsed.concepts && parsed.byDomain) appData = { ...appData, ...parsed };
+        }
+      } catch (error) {
+        storageAvailable = false;
+        showToast("Progress could not be loaded from this browser. You can still practice, but this session may not be saved.");
+        console.error("Unable to load saved study progress:", error);
+      }
+    }
+
+    function persist() {
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(appData));
+      } catch (error) {
+        storageAvailable = false;
+        showToast("Progress could not be saved. Check browser storage settings; current practice can continue.");
+        console.error("Unable to save study progress:", error);
+      }
+    }
+
+    function showToast(message) {
+      const el = $("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => el.classList.remove("show"), 5000);
+    }
+
+    function shuffle(items) {
+      const result = items.slice();
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function activeModules() {
+      return MODULES.filter((module) => $(`module${module.id}`).checked);
+    }
+
+    function availableBank() {
+      const selected = new Set(activeModules().map((module) => module.id));
+      return bank.filter((item) => selected.has(item.d));
+    }
+
+    function weightedRandomOrder(items, count) {
+      const weightByDomain = new Map(activeModules().map((module) => [module.id, module.weight]));
+      const concepts = new Map();
+      for (const item of items) {
+        if (!concepts.has(item.id)) concepts.set(item.id, []);
+        concepts.get(item.id).push(item);
+      }
+      const conceptsByDomain = new Map();
+      for (const variants of concepts.values()) {
+        const domain = variants[0].d;
+        conceptsByDomain.set(domain, (conceptsByDomain.get(domain) || 0) + 1);
+      }
+      const priority = (item) => {
+        const objectiveHistory = appData.byObjective[item.objective] || { attempts: 0, correct: 0 };
+        const conceptHistory = appData.concepts[item.id] || { attempts: 0, correct: 0 };
+        const objectiveAccuracy = objectiveHistory.attempts ? objectiveHistory.correct / objectiveHistory.attempts : null;
+        const conceptAccuracy = conceptHistory.attempts ? conceptHistory.correct / conceptHistory.attempts : null;
+        const objectiveBoost = objectiveAccuracy === null ? 1.7 : 1 + Math.max(0, 0.85 - objectiveAccuracy) * 2.5;
+        const conceptBoost = conceptAccuracy === null ? 1.2 : 1 + Math.max(0, 0.8 - conceptAccuracy);
+        return ((weightByDomain.get(item.d) || 1) / (conceptsByDomain.get(item.d) || 1)) * objectiveBoost * conceptBoost;
+      };
+      const rankedConcepts = [...concepts.entries()].map(([id, variants]) => {
+        const representative = shuffle(variants)[0];
+        return {
+          id,
+          variants,
+          key: -Math.log(Math.max(Number.EPSILON, Math.random())) / priority(representative)
+        };
+      }).sort((a, b) => a.key - b.key);
+      const selected = rankedConcepts.slice(0, count).map((concept) => shuffle(concept.variants)[0]);
+      if (selected.length < count) {
+        const selectedKeys = new Set(selected.map((item) => item.key));
+        const extras = items.filter((item) => !selectedKeys.has(item.key)).map((item) => ({
+          item,
+          key: -Math.log(Math.max(Number.EPSILON, Math.random())) / priority(item)
+        })).sort((a, b) => a.key - b.key);
+        for (const entry of extras) {
+          if (selected.length >= count) break;
+          selected.push(entry.item);
+        }
+      }
+      return shuffle(selected);
+    }
+
+    function renderModules() {
+      $("moduleList").innerHTML = MODULES.map((module) => `
+        <div class="module-choice">
+          <input type="checkbox" id="module${module.id}" checked>
+          <label for="module${module.id}">Domain ${module.id}: ${module.title}</label>
+          <span class="weight">${module.weight}%</span>
+        </div>`).join("");
+      MODULES.forEach((module) => $(`module${module.id}`).addEventListener("change", updateQuestionCounts));
+    }
+
+    function updateQuestionCounts() {
+      const list = availableBank();
+      const max = Math.min(500, list.length);
+      const select = $("questionCount");
+      const previous = select.value;
+      const counts = [10, 20, 40, 80, 160, 320, 500].filter((n) => n <= max);
+      select.innerHTML = counts.map((n) => `<option value="${n}">${n} questions</option>`).join("");
+      select.add(new Option(`All ${max} available`, "all"));
+      if (previous === "all" || Number(previous) > max || !counts.includes(Number(previous))) {
+        select.value = max >= 40 ? "40" : "all";
+      } else {
+        select.value = previous;
+      }
+      $("selectionNote").textContent = `${list.length} original scenario items across ${activeModules().length} selected domain${activeModules().length === 1 ? "" : "s"}.`;
+      $("startButton").disabled = list.length === 0;
+      $("examButton").disabled = list.length < 160;
+    }
+
+    function renderStats() {
+      const attempted = Number(appData.attempts) || 0;
+      const correct = Number(appData.correct) || 0;
+      $("statAnswered").textContent = attempted.toLocaleString();
+      $("statAccuracy").textContent = attempted ? `${Math.round((correct / attempted) * 100)}%` : "—";
+      $("statDays").textContent = Math.max(0, Math.ceil((DEADLINE.getTime() - Date.now()) / 86400000));
+      $("statBank").textContent = bank.length.toLocaleString();
+      $("statBankDetail").textContent = `${CORE.length} core questions · 37 outline objectives`;
+      $("domainStats").innerHTML = MODULES.map((module) => {
+        const value = appData.byDomain[module.id] || { attempts: 0, correct: 0 };
+        const percent = value.attempts ? Math.round((value.correct / value.attempts) * 100) : 0;
+        return `<div class="domain-row">
+          <div class="domain-top"><span>D${module.id} · ${module.title}</span><span>${value.attempts ? `${percent}% (${value.attempts})` : "Not tried"}</span></div>
+          <div class="track"><div class="fill" style="width:${percent}%"></div></div>
+        </div>`;
+      }).join("");
+      $("objectiveStats").innerHTML = OBJECTIVES.map((objective) => {
+        const value = appData.byObjective[objective.id] || { attempts: 0, correct: 0 };
+        const accuracy = value.attempts ? Math.round((value.correct / value.attempts) * 100) : 0;
+        const concepts = CORE.filter((item) => item.objective === objective.id).length;
+        const mastered = value.attempts >= 2 && accuracy >= 80;
+        const status = mastered ? "Mastered" : value.attempts ? `${accuracy}% · ${value.attempts} tries` : "Not tried";
+        return `<div class="domain-row">
+          <div class="domain-top"><span>${objective.id} · ${escapeHtml(objective.title)} <span class="weight">(${concepts} questions)</span></span><span>${status}</span></div>
+          <div class="track"><div class="fill" style="width:${value.attempts ? accuracy : 0}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function selectedCount() {
+      const value = $("questionCount").value;
+      return value === "all" ? Math.min(500, availableBank().length) : Math.min(Number(value), availableBank().length);
+    }
+
+    function startSession(count, timedMinutes) {
+      const candidates = availableBank();
+      if (!candidates.length) {
+        showToast("Select at least one module with available questions.");
+        return;
+      }
+      const target = Math.min(count, candidates.length, 500);
+      const initial = weightedRandomOrder(candidates, target);
+      const conceptsInSession = new Set();
+      quiz = {
+        initial,
+        queue: initial.map((item) => ({ item, retry: 0 })),
+        originalCount: initial.length,
+        current: null,
+        answered: 0,
+        answeredOriginal: 0,
+        correct: 0,
+        retries: 0,
+        conceptsInSession,
+        misses: [],
+        byDomainSession: {},
+        byObjectiveSession: {},
+        startTime: Date.now(),
+        deadline: timedMinutes ? Date.now() + timedMinutes * 60000 : null,
+        secondsElapsed: 0
+      };
+      $("welcome").hidden = true;
+      $("summaryView").hidden = true;
+      $("questionView").hidden = false;
+      renderQuestion();
+      if (tickHandle) clearInterval(tickHandle);
+      if (timedMinutes) tickHandle = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      if (!quiz || !quiz.deadline) return;
+      const remaining = Math.max(0, Math.ceil((quiz.deadline - Date.now()) / 1000));
+      const timer = $("timer");
+      if (timer) {
+        timer.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
+        timer.classList.toggle("urgent", remaining < 300);
+      }
+      if (remaining <= 0) finishSession(true);
+    }
+
+    function renderQuestion() {
+      if (!quiz) return;
+      if (!quiz.queue.length) {
+        finishSession(false);
+        return;
+      }
+      const entry = quiz.queue.shift();
+      quiz.current = { ...entry, options: shuffle([{ text: entry.item.answer, correct: true }, ...entry.item.wrong.map((text) => ({ text, correct: false }))]) };
+      const item = quiz.current.item;
+      const originalAnswered = Math.min(quiz.answeredOriginal + (entry.retry ? 0 : 1), quiz.originalCount);
+      $("questionView").innerHTML = `
+        <div class="quiz-head">
+          <div class="progress-copy">${entry.retry ? `Adaptive review · ${quiz.answeredOriginal} of ${quiz.originalCount} original questions answered` : `Question ${originalAnswered} of ${quiz.originalCount}`}</div>
+          ${quiz.deadline ? '<div class="timer" id="timer" aria-label="Time remaining"></div>' : '<div class="progress-copy">Untimed practice</div>'}
+        </div>
+        <div class="question-meta">
+          <span class="chip">Domain ${item.d} · ${MODULES[item.d - 1].weight}%</span>
+          <span class="chip">${escapeHtml(item.objective)}</span>
+          <span class="chip teal">${escapeHtml(item.topic)}</span>
+          ${quiz.current.retry ? '<span class="chip">Review attempt</span>' : ""}
+        </div>
+        <p class="scenario">Scenario: ${escapeHtml(item.context)}.</p>
+        <h2 class="question">${escapeHtml(item.scenario)}</h2>
+        <div class="options" id="options">${quiz.current.options.map((option, index) => `
+          <button type="button" class="option" data-index="${index}" aria-pressed="false">
+            <span class="letter">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(option.text)}</span>
+          </button>`).join("")}</div>
+        <div id="feedbackSlot"></div>
+        <div class="quiz-actions">
+          <button class="button secondary" id="endButton" type="button">End session</button>
+          <button class="button" id="nextButton" type="button" hidden>Continue</button>
+        </div>`;
+      $("options").querySelectorAll(".option").forEach((button) => button.addEventListener("click", () => submitAnswer(Number(button.dataset.index))));
+      $("endButton").addEventListener("click", () => finishSession(false));
+      $("nextButton").addEventListener("click", renderQuestion);
+      updateTimer();
+    }
+
+    function submitAnswer(index) {
+      if (!quiz || !quiz.current || quiz.current.answered) return;
+      const current = quiz.current;
+      const picked = current.options[index];
+      if (!picked) return;
+      current.answered = true;
+      quiz.answered += 1;
+      if (!current.retry) quiz.answeredOriginal += 1;
+      const isCorrect = picked.correct;
+      if (isCorrect) quiz.correct += 1;
+      else if (!quiz.misses.includes(current.item.id)) quiz.misses.push(current.item.id);
+      appData.attempts += 1;
+      if (isCorrect) appData.correct += 1;
+      const domain = appData.byDomain[current.item.d] || { attempts: 0, correct: 0 };
+      domain.attempts += 1;
+      if (isCorrect) domain.correct += 1;
+      appData.byDomain[current.item.d] = domain;
+      const objective = appData.byObjective[current.item.objective] || { attempts: 0, correct: 0 };
+      objective.attempts += 1;
+      if (isCorrect) objective.correct += 1;
+      appData.byObjective[current.item.objective] = objective;
+      const domainSession = quiz.byDomainSession[current.item.d] || { attempts: 0, correct: 0 };
+      domainSession.attempts += 1;
+      if (isCorrect) domainSession.correct += 1;
+      quiz.byDomainSession[current.item.d] = domainSession;
+      const objectiveSession = quiz.byObjectiveSession[current.item.objective] || { attempts: 0, correct: 0 };
+      objectiveSession.attempts += 1;
+      if (isCorrect) objectiveSession.correct += 1;
+      quiz.byObjectiveSession[current.item.objective] = objectiveSession;
+      const concept = appData.concepts[current.item.id] || { attempts: 0, correct: 0, streak: 0 };
+      concept.attempts += 1;
+      concept.streak = isCorrect ? concept.streak + 1 : 0;
+      if (isCorrect) concept.correct += 1;
+      appData.concepts[current.item.id] = concept;
+      persist();
+      renderStats();
+
+      $("options").querySelectorAll(".option").forEach((button, optionIndex) => {
+        const option = current.options[optionIndex];
+        button.disabled = true;
+        button.setAttribute("aria-pressed", String(optionIndex === index));
+        if (option.correct) button.classList.add("correct");
+        else if (optionIndex === index) button.classList.add("incorrect");
+      });
+
+      const wrongExplanation = current.item.wrong.map((alternative, i) =>
+        `<p class="why-not"><strong>Why not ${escapeHtml(alternative)}:</strong> ${escapeHtml(current.item.no[i])}</p>`
+      ).join("");
+      $("feedbackSlot").innerHTML = `
+        <div class="feedback ${isCorrect ? "good" : "bad"}" role="status">
+          <h3>${isCorrect ? "Correct — nice work." : `Not quite. The best answer is: ${escapeHtml(current.item.answer)}`}</h3>
+          <p>${escapeHtml(current.item.why)}</p>${wrongExplanation}
+        </div>`;
+      $("endButton").hidden = true;
+      $("nextButton").hidden = false;
+      $("nextButton").focus();
+
+      if (!isCorrect && $("adaptive").checked && current.retry < 2) {
+        const repeat = bank.filter((item) => item.id === current.item.id && item.key !== current.item.key && !quiz.queue.some((queued) => queued.item.key === item.key));
+        const alternative = shuffle(repeat)[0];
+        if (alternative) {
+          const delay = Math.min(quiz.queue.length, Math.max(2, Math.floor(quiz.queue.length / 2)));
+          quiz.queue.splice(delay, 0, { item: alternative, retry: current.retry + 1 });
+        }
+      }
+    }
+
+    function finishSession(timeExpired) {
+      if (!quiz) return;
+      if (tickHandle) clearInterval(tickHandle);
+      tickHandle = null;
+      const session = quiz;
+      quiz = null;
+      $("questionView").hidden = true;
+      $("summaryView").hidden = false;
+      $("summaryView").innerHTML = renderSummary(session, timeExpired);
+      $("restartButton").addEventListener("click", () => {
+        $("summaryView").hidden = true;
+        $("welcome").hidden = false;
+      });
+      $("reviewWrongButton").addEventListener("click", () => startReview(session.misses));
+      renderStats();
+    }
+
+    function startReview(missedIds) {
+      const missed = [...new Set(missedIds)].map((id) => {
+        const concept = CORE.find((item) => item.id === id);
+        if (!concept) return null;
+        const variant = shuffle(bank.filter((item) => item.id === id))[0];
+        return variant || null;
+      }).filter(Boolean);
+      if (!missed.length) {
+        showToast("No missed concepts to review. Try a focused module session instead.");
+        return;
+      }
+      $("summaryView").hidden = true;
+      startSession(Math.min(missed.length, 500), null);
+      if (quiz) quiz.queue = shuffle(missed).map((item) => ({ item, retry: 0 }));
+      if (quiz) {
+        quiz.initial = missed;
+        quiz.originalCount = missed.length;
+      }
+      renderQuestion();
+    }
+
+    function renderSummary(session, timeExpired) {
+      const pct = session.answered ? Math.round((session.correct / session.answered) * 100) : 0;
+      const elapsed = Math.max(1, Math.round((Date.now() - session.startTime) / 60000));
+      const domainResults = MODULES.map((module) => {
+        const answers = session.byDomainSession[module.id] || { attempts: 0, correct: 0 };
+        if (!answers.attempts) return "";
+        const label = `${module.title} · ${module.weight}% of outline`;
+        const accuracy = Math.round(answers.correct / answers.attempts * 100);
+        return `<div class="domain-row"><div class="domain-top"><span>${escapeHtml(label)}</span><span>${accuracy}% · ${answers.attempts} answer${answers.attempts === 1 ? "" : "s"}</span></div><div class="track"><div class="fill" style="width:${accuracy}%"></div></div></div>`;
+      }).join("");
+      const objectiveResults = OBJECTIVES.filter((objective) => session.byObjectiveSession[objective.id])
+        .map((objective) => {
+          const result = session.byObjectiveSession[objective.id];
+          return `<li>${objective.id} ${escapeHtml(objective.title)}: ${Math.round(result.correct / result.attempts * 100)}% (${result.attempts} attempt${result.attempts === 1 ? "" : "s"})</li>`;
+        }).join("");
+      const remaining = session.queue.length;
+      return `<div class="session-summary">
+        <div class="question-meta"><span class="chip">${timeExpired ? "Time expired" : "Session complete"}</span></div>
+        <h2 style="text-align:center">Practice session results</h2>
+        <div class="score-circle">${pct}%</div>
+        <p class="summary-lead">${session.correct} correct of ${session.answered} answered · ${elapsed} minute${elapsed === 1 ? "" : "s"}${remaining ? ` · ${remaining} question${remaining === 1 ? "" : "s"} not reached` : ""}</p>
+        <div class="summary-domains">${domainResults}${objectiveResults ? `<details><summary>Results by objective</summary><ul>${objectiveResults}</ul></details>` : ""}</div>
+        <p>${session.misses.length ? `You missed ${session.misses.length} core concept${session.misses.length === 1 ? "" : "s"}. Review them now or use a focused session to revisit those domains.` : "No missed concepts in this session. Keep practicing across different domains and scenarios."}</p>
+        <div class="quiz-actions">
+          <button class="button secondary" id="restartButton" type="button">Back to setup</button>
+          <button class="button" id="reviewWrongButton" type="button" ${session.misses.length ? "" : "disabled"}>Review missed concepts</button>
+        </div>
+      </div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    $("timed").addEventListener("change", () => { $("timerSettings").hidden = !$("timed").checked; });
+    $("startButton").addEventListener("click", () => {
+      const minutes = $("timed").checked ? Number($("minutes").value) : null;
+      if ($("timed").checked && (!Number.isInteger(minutes) || minutes < 1 || minutes > 300)) {
+        showToast("Choose a timer between 1 and 300 minutes.");
+        $("minutes").focus();
+        return;
+      }
+      startSession(selectedCount(), minutes);
+    });
+    $("examButton").addEventListener("click", () => {
+      if (activeModules().length !== MODULES.length) {
+        showToast("The mock exam covers all six domains. Select all modules to start it.");
+        return;
+      }
+      startSession(160, 180);
+    });
+
+    bank = buildBank();
+    safeLoad();
+    renderModules();
+    updateQuestionCounts();
+    renderStats();
+  </script>
+</body>
+</html>
