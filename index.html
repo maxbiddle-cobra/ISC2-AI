@@ -172,7 +172,7 @@
       </div>
       <h1>Practice. Understand. Improve.</h1>
       <p class="subtitle">A focused, phone-friendly study companion for the ISC2 AI Security certification objectives. Practice with original questions, learn from every answer, and track your progress.</p>
-      <p class="goal-note"><strong>Your target: December 31, 2026.</strong> The official certification page currently describes the program as in development; verify exam availability and eligibility with ISC2 before scheduling.</p>
+      <p class="goal-note"><strong>Your target: January 15, 2027.</strong> The official certification page currently describes the program as in development; verify exam availability and eligibility with ISC2 before scheduling.</p>
     </div>
   </header>
 
@@ -180,7 +180,7 @@
     <section class="dashboard" aria-label="Study progress">
       <div class="stat"><div class="stat-label">Questions answered</div><div class="stat-value" id="statAnswered">0</div><div class="stat-detail">Saved on this device</div></div>
       <div class="stat"><div class="stat-label">Overall accuracy</div><div class="stat-value" id="statAccuracy">—</div><div class="stat-detail">Across all attempts</div></div>
-      <div class="stat"><div class="stat-label">Days to target</div><div class="stat-value" id="statDays">—</div><div class="stat-detail">December 31, 2026</div></div>
+      <div class="stat"><div class="stat-label">Days to target</div><div class="stat-value" id="statDays">—</div><div class="stat-detail">January 15, 2027</div></div>
       <div class="stat"><div class="stat-label">Practice bank</div><div class="stat-value" id="statBank">—</div><div class="stat-detail" id="statBankDetail">Loading original items</div></div>
     </section>
 
@@ -214,15 +214,15 @@
         <div class="module-list" id="moduleList"></div>
         <p class="selection-note">Select one or more domains. Selected domains are weighted to the published outline.</p>
 
-        <button class="button full" id="startButton" type="button">Start practice</button>
+        <button class="button secondary full" id="strategyButton">Building AI Strategy review</button><button class="button full" id="startButton" type="button">Start practice</button>
         <button class="button secondary exam-button" id="examButton" type="button">Start 160-question / 3-hour mock</button>
 
         <div class="readiness">
-          <h3>Accuracy by domain</h3>
+          <h3>Exam readiness</h3><p id="readinessStatus" class="hint"></p><button class="button secondary" id="exportProgress">Export progress</button> <button class="button secondary" id="importProgress">Import progress</button><input type="file" id="progressFile" accept="application/json" hidden><h3>Accuracy by domain</h3>
           <div id="domainStats"></div>
           <details class="coverage-details">
             <summary>Coverage by outline objective</summary>
-            <p class="coverage-note">Every numbered objective in the published outline is represented. Green means you have practiced it at least twice with 80% or better accuracy. This is a personal study target, not an ISC2 passing score.</p>
+            <p class="coverage-note">Every numbered objective in the published outline is represented. Green means you have practiced it at least twice with 85% or better accuracy. This is a personal study target, not an ISC2 passing score.</p>
             <div id="objectiveStats"></div>
           </details>
         </div>
@@ -548,8 +548,10 @@
 
     CORE.push(...EXTRA2);
 
-    const STORE_KEY = "ai-security-study-lab-v1";
-    const DEADLINE = new Date("2026-12-31T23:59:59");
+    OBJECTIVES.splice(3,0,...[{"id": "1.4", "title": "Data management and privacy"}, {"id": "1.5", "title": "AI security fundamentals and threats"}, {"id": "1.6", "title": "AI controls and safeguards"}, {"id": "1.7", "title": "AI solutions and use cases"}]);
+ CORE.push(...[{"id": "v2-1", "d": 1, "objective": "1.4", "topic": "Data quality", "scenario": "A fraud model has complete records but transaction amounts use inconsistent currencies. Which quality dimension is most directly compromised?", "answer": "Accuracy and consistency of the represented values", "wrong": ["Completeness of records", "Availability of the training service", "Confidentiality of model weights"], "why": "Complete records can still contain inaccurate or inconsistent values.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-2", "d": 1, "objective": "1.4", "topic": "Privacy", "scenario": "A dataset replaces account numbers with random identifiers and keeps the mapping in a restricted vault. What technique is used?", "answer": "Tokenization", "wrong": ["Differential privacy", "Data aggregation", "Model watermarking"], "why": "Tokenization substitutes identifiers while a separately protected mapping may permit reversal.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-3", "d": 1, "objective": "1.5", "topic": "Threats", "scenario": "An attacker uses model outputs to infer sensitive attributes of training examples. Which threat best fits?", "answer": "Model inversion", "wrong": ["Model extraction", "Inference evasion", "Resource exhaustion"], "why": "Inversion targets information about training data; extraction targets model functionality.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-4", "d": 1, "objective": "1.5", "topic": "Threat frameworks", "scenario": "A threat analyst needs a catalog of adversary techniques specific to AI systems. Which resource is most directly suited?", "answer": "MITRE ATLAS", "wrong": ["ISO 9001", "PCI DSS", "ITIL service management"], "why": "ATLAS catalogs adversarial tactics and techniques against AI systems.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-5", "d": 1, "objective": "1.6", "topic": "Guardrails", "scenario": "A chatbot must prevent sensitive account numbers from leaving the service even when the model ignores instructions. Where should the final control operate?", "answer": "Independent output validation before delivery", "wrong": ["Only in the system prompt", "Only in training data selection", "Only in the user interface after delivery"], "why": "An independent output control can block disclosure before delivery.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-6", "d": 1, "objective": "1.6", "topic": "Verification", "scenario": "A deployment team needs to establish that a model is the exact approved artifact. Which evidence is strongest?", "answer": "Verified signature against a trusted signing identity", "wrong": ["Matching model name", "Matching average latency", "Similar sample outputs"], "why": "A verified signature establishes artifact integrity and signer authenticity under the trust assumptions.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-7", "d": 1, "objective": "1.7", "topic": "Security operations", "scenario": "An AI triage tool reduces alert volume but misses rare high-impact incidents. Which evaluation is most useful?", "answer": "Recall by incident severity and analyst review of missed alerts", "wrong": ["Overall alert reduction alone", "Average response length", "Model training loss alone"], "why": "Severity-stratified recall reveals costly false negatives hidden by aggregate metrics.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-8", "d": 1, "objective": "1.7", "topic": "Business use", "scenario": "A coding assistant proposes a dependency that does not exist in the approved registry. What should the developer do?", "answer": "Verify the package and provenance before installation", "wrong": ["Install the closest public package name", "Accept it if the code compiles", "Disable dependency scanning for the project"], "why": "Generated package names may be fabricated or maliciously registered; verify provenance.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-9", "d": 2, "objective": "2.1", "topic": "Framework comparison", "scenario": "Which framework is designed as a certifiable AI management system standard?", "answer": "ISO/IEC 42001", "wrong": ["NIST AI RMF", "MITRE ATLAS", "OWASP LLM Top 10"], "why": "ISO/IEC 42001 specifies AI management system requirements; the other resources serve different purposes.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-10", "d": 2, "objective": "2.6", "topic": "Automation bias", "scenario": "Analysts routinely approve AI recommendations despite conflicting evidence. Which intervention best tests and reduces the problem?", "answer": "Require independent evidence checks and measure override quality", "wrong": ["Increase model confidence display prominence", "Remove analyst discretion", "Measure approval speed only"], "why": "Independent review and outcome measurement address automation bias.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-11", "d": 2, "objective": "2.7", "topic": "Workforce training", "scenario": "A security leader wants to know whether AI training changed employee behavior. Which measure is strongest?", "answer": "Observed safe handling of sensitive data in realistic exercises", "wrong": ["Course attendance alone", "Number of slides presented", "Number of licenses purchased"], "why": "Behavioral measures provide evidence of applied competence.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-12", "d": 2, "objective": "2.3", "topic": "AI maturity", "scenario": "A company has many AI pilots but no inventory, ownership or monitoring. What is the best initial maturity improvement?", "answer": "Baseline capabilities and establish accountable inventory and controls", "wrong": ["Purchase a larger model", "Expand all pilots immediately", "Measure maturity by token consumption"], "why": "A maturity baseline identifies governance and operational gaps before expansion.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-13", "d": 5, "objective": "5.3", "topic": "AI security tool evaluation", "scenario": "An AI detector reports 98% accuracy on a dataset where 99% of events are benign. What should the team examine?", "answer": "Precision, recall and confusion matrix on representative attacks", "wrong": ["Accuracy alone", "Model size", "Average token count"], "why": "Class imbalance can make accuracy misleading; inspect false positives and negatives.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-14", "d": 2, "objective": "2.1", "topic": "Organizational roles", "scenario": "Who should accept residual business risk from an AI deployment that exceeds the security team\u2019s authority?", "answer": "The designated accountable business risk owner", "wrong": ["The model developer acting alone", "The AI system itself", "The vendor sales representative"], "why": "Risk acceptance belongs to the authorized accountable owner.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-15", "d": 2, "objective": "2.2", "topic": "Ethics", "scenario": "A model improves average performance but increases errors for a vulnerable subgroup. What is the best release decision?", "answer": "Assess subgroup harm and validate mitigation before approval", "wrong": ["Approve based on average performance", "Remove subgroup metrics", "Delegate the decision to the model"], "why": "Aggregate performance does not establish fairness or acceptable impact.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}, {"id": "v2-16", "d": 4, "objective": "4.1", "topic": "Secure design", "scenario": "A hosted model is cheaper but cannot meet a mandatory data residency requirement. What is the best decision?", "answer": "Evaluate compliant alternatives before approval", "wrong": ["Accept the lower cost as a compensating control", "Use encryption as automatic residency compliance", "Defer the requirement until renewal"], "why": "Mandatory requirements constrain architecture choices.", "no": ["This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement.", "This alternative does not directly satisfy the stated requirement."]}]);
+ const STORE_KEY = "ai-security-study-lab-v1";
+    const DEADLINE = new Date("2027-01-15T23:59:59");
     const $ = (id) => document.getElementById(id);
     let appData = { attempts: 0, correct: 0, concepts: {}, byDomain: {}, byObjective: {} };
     let quiz = null;
@@ -562,7 +564,7 @@
       let n = 0;
       return MODULES.flatMap((module) => {
         const questions = CORE.filter((core) => core.d === module.id);
-        const itemQuota = module.weight * 5;
+        const itemQuota = Math.max(questions.length, module.weight * 5);
         const baseVariants = Math.floor(itemQuota / questions.length);
         const extraVariants = itemQuota % questions.length;
         return questions.flatMap((core, index) => {
@@ -702,13 +704,14 @@
     }
 
     function renderStats() {
+      const mocks=(appData.mocks||[]).slice(-3); $("readinessStatus").textContent=`Target: 85% on three completed mocks. Recent: ${mocks.map(m=>Math.round(m.score*100)+"%").join(", ")||"None"}. Daily goal: 40 practice questions. Repeated questions may inflate scores.`;
       const attempted = Number(appData.attempts) || 0;
       const correct = Number(appData.correct) || 0;
       $("statAnswered").textContent = attempted.toLocaleString();
       $("statAccuracy").textContent = attempted ? `${Math.round((correct / attempted) * 100)}%` : "—";
       $("statDays").textContent = Math.max(0, Math.ceil((DEADLINE.getTime() - Date.now()) / 86400000));
       $("statBank").textContent = bank.length.toLocaleString();
-      $("statBankDetail").textContent = `${CORE.length} core questions · 37 outline objectives`;
+      $("statBankDetail").textContent = `${CORE.length} core questions · ${OBJECTIVES.length} outline objectives`;
       $("domainStats").innerHTML = MODULES.map((module) => {
         const value = appData.byDomain[module.id] || { attempts: 0, correct: 0 };
         const percent = value.attempts ? Math.round((value.correct / value.attempts) * 100) : 0;
@@ -721,7 +724,7 @@
         const value = appData.byObjective[objective.id] || { attempts: 0, correct: 0 };
         const accuracy = value.attempts ? Math.round((value.correct / value.attempts) * 100) : 0;
         const concepts = CORE.filter((item) => item.objective === objective.id).length;
-        const mastered = value.attempts >= 2 && accuracy >= 80;
+        const mastered = value.attempts >= 2 && accuracy >= 85;
         const status = mastered ? "Mastered" : value.attempts ? `${accuracy}% · ${value.attempts} tries` : "Not tried";
         return `<div class="domain-row">
           <div class="domain-top"><span>${objective.id} · ${escapeHtml(objective.title)} <span class="weight">(${concepts} questions)</span></span><span>${status}</span></div>
@@ -735,17 +738,17 @@
       return value === "all" ? Math.min(500, availableBank().length) : Math.min(Number(value), availableBank().length);
     }
 
-    function startSession(count, timedMinutes) {
-      const candidates = availableBank();
+    function startSession(count, timedMinutes, mock = false, override = null) {
+      const candidates = override || availableBank();
       if (!candidates.length) {
         showToast("Select at least one module with available questions.");
         return;
       }
       const target = Math.min(count, candidates.length, 500);
-      const initial = weightedRandomOrder(candidates, target);
+      const initial = mock ? shuffle(MODULES.flatMap((m,i) => { const pool=shuffle(candidates.filter(x=>x.d===m.id)); const seen=new Set(); const unique=pool.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;}); return [...unique,...pool.filter(x=>!unique.includes(x))].slice(0,[16,27,31,29,30,27][i]); })) : weightedRandomOrder(candidates, target);
       const conceptsInSession = new Set();
       quiz = {
-        initial,
+        mock, initial,
         queue: initial.map((item) => ({ item, retry: 0 })),
         originalCount: initial.length,
         current: null,
@@ -855,6 +858,7 @@
       persist();
       renderStats();
 
+      if (quiz.mock) { (quiz.review ||= []).push({item:current.item,picked:picked.text,correct:isCorrect}); renderQuestion(); return; }
       $("options").querySelectorAll(".option").forEach((button, optionIndex) => {
         const option = current.options[optionIndex];
         button.disabled = true;
@@ -891,6 +895,7 @@
       tickHandle = null;
       const session = quiz;
       quiz = null;
+      if(session.mock){ (appData.mocks ||= []).push({date: new Date().toISOString(),score:session.correct/160,answered:session.answered}); persist(); }
       $("questionView").hidden = true;
       $("summaryView").hidden = false;
       $("summaryView").innerHTML = renderSummary(session, timeExpired);
@@ -914,17 +919,16 @@
         return;
       }
       $("summaryView").hidden = true;
-      startSession(Math.min(missed.length, 500), null);
-      if (quiz) quiz.queue = shuffle(missed).map((item) => ({ item, retry: 0 }));
+      startSession(Math.min(missed.length, 500), null, false, missed);
+
       if (quiz) {
         quiz.initial = missed;
         quiz.originalCount = missed.length;
       }
-      renderQuestion();
     }
 
     function renderSummary(session, timeExpired) {
-      const pct = session.answered ? Math.round((session.correct / session.answered) * 100) : 0;
+      const pct = session.answered ? Math.round((session.correct / (session.mock ? 160 : session.answered)) * 100) : 0;
       const elapsed = Math.max(1, Math.round((Date.now() - session.startTime) / 60000));
       const domainResults = MODULES.map((module) => {
         const answers = session.byDomainSession[module.id] || { attempts: 0, correct: 0 };
@@ -943,9 +947,9 @@
         <div class="question-meta"><span class="chip">${timeExpired ? "Time expired" : "Session complete"}</span></div>
         <h2 style="text-align:center">Practice session results</h2>
         <div class="score-circle">${pct}%</div>
-        <p class="summary-lead">${session.correct} correct of ${session.answered} answered · ${elapsed} minute${elapsed === 1 ? "" : "s"}${remaining ? ` · ${remaining} question${remaining === 1 ? "" : "s"} not reached` : ""}</p>
+        <p class="summary-lead">${session.correct} correct of ${session.mock ? 160 : session.answered} scored · ${elapsed} minute${elapsed === 1 ? "" : "s"}${remaining ? ` · ${remaining} question${remaining === 1 ? "" : "s"} not reached` : ""}</p>
         <div class="summary-domains">${domainResults}${objectiveResults ? `<details><summary>Results by objective</summary><ul>${objectiveResults}</ul></details>` : ""}</div>
-        <p>${session.misses.length ? `You missed ${session.misses.length} core concept${session.misses.length === 1 ? "" : "s"}. Review them now or use a focused session to revisit those domains.` : "No missed concepts in this session. Keep practicing across different domains and scenarios."}</p>
+        ${session.mock ? `<details><summary>Mock answer review</summary>${(session.review||[]).map(r=>`<p><strong>${escapeHtml(r.item.scenario)}</strong><br>Your answer: ${escapeHtml(r.picked)}<br>Best answer: ${escapeHtml(r.item.answer)}<br>${escapeHtml(r.item.why)}</p>`).join("")}</details>` : ""}<p>${session.misses.length ? `You missed ${session.misses.length} core concept${session.misses.length === 1 ? "" : "s"}. Review them now or use a focused session to revisit those domains.` : "No missed concepts in this session. Keep practicing across different domains and scenarios."}</p>
         <div class="quiz-actions">
           <button class="button secondary" id="restartButton" type="button">Back to setup</button>
           <button class="button" id="reviewWrongButton" type="button" ${session.misses.length ? "" : "disabled"}>Review missed concepts</button>
@@ -972,9 +976,14 @@
         showToast("The mock exam covers all six domains. Select all modules to start it.");
         return;
       }
-      startSession(160, 180);
+      startSession(160, 180, true);
     });
 
+    $("strategyButton").onclick=()=>{const pool=bank.filter(x=>["2.1","2.2","2.3","2.6","2.7","1.7","5.3","4.1","6.2","3.2","1.1","1.5"].includes(x.objective));startSession(40,null,false,pool);};
+    $("exportProgress").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(appData)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="ai-study-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    $("importProgress").onclick=()=>$("progressFile").click();
+    $("progressFile").onchange=async()=>{try{if(quiz)throw Error();const x=JSON.parse(await $("progressFile").files[0].text());if(!x.concepts||!x.byDomain||!x.byObjective||!Number.isFinite(x.attempts)||!Number.isFinite(x.correct))throw Error();if(confirm("Replace current progress with imported progress?")){appData=x;persist();renderStats();}}catch(e){showToast("Import failed. End any active session and select a valid progress file.");} $("progressFile").value="";};
+    CORE.forEach(x=>x.objective ||= OBJECTIVE_BY_ID[x.id]);
     bank = buildBank();
     safeLoad();
     renderModules();
