@@ -10,7 +10,7 @@ A standalone, mobile-friendly study app based on the public ISC2 Artificial Inte
 
 ## Study features
 
-- 500 original multiple-choice practice items across all 37 numbered outline objectives. The bank includes contextual variations of 164 core questions; a session avoids repeating a core question until it needs additional scenarios.
+- 399 original multiple-choice practice items across 41 numbered outline objectives. Fresh mocks use distinct stems and follow the published domain weights; available questions depend on prior practice.
 - Randomized sessions, all-question mode, and module-focused practice using the outline's published domain weights.
 - Explanations for the correct answer and each distractor.
 - Adaptive review of missed concepts, with results saved in the current browser and used to prioritize weaker or not-yet-practiced objectives in later sessions.
