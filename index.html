@@ -144,7 +144,19 @@
     .toast.show { display: block; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
+    .desktop-study-modes { display: none; }
     @media (min-width: 900px) {
+      .desktop-study-modes {
+        position: sticky; top: 0; z-index: 2; display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+        margin: 0 0 14px; padding: 9px; background: var(--panel);
+        border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
+      }
+      .desktop-study-modes .button { min-height: 42px; padding: 8px 10px; font-size: 14px; }
+      .layout > aside :is(#strategyButton, #startButton, #examButton, #diagnosticButton) { display: none; }
+      .quiz [hidden], .layout #timerSettings[hidden] { display: none !important; }
+      #quizPanel { scroll-margin-block: 78px 16px; }
+      #quizPanel:focus { outline: 2px solid #8ca4f2; outline-offset: 3px; }
       .top { padding: 18px clamp(28px, 4vw, 64px) 20px; }
       .top-inner { max-width: 1376px; }
       h1 { margin-top: 14px; font-size: clamp(32px, 3.15vw, 43px); }
@@ -157,7 +169,11 @@
       .layout > aside .module-choice { padding-block: 4px; }
       .layout > aside .readiness .button.full { margin-top: 8px; }
       .quiz { min-width: 0; min-height: 500px; padding: clamp(24px, 3vw, 44px); }
-      .quiz-empty { min-height: 405px; }
+      .quiz-empty { min-height: 0; display: block; padding: 2px 0; text-align: left; }
+      .quiz:has(.quiz-empty:not([hidden])) { min-height: 0; }
+      .quiz-empty .big-icon, .quiz-empty .disclaimer { display: none; }
+      .quiz-empty h2 { margin: 0 0 7px; }
+      .quiz-empty p { max-width: 70ch; margin: 0; }
       .quiz .scenario { max-width: 76ch; font-size: 16px; line-height: 1.6; }
       .quiz .question { max-width: 62ch; font-size: clamp(21px, 1.9vw, 27px); }
       .quiz .options, .quiz .feedback { max-width: 80ch; }
@@ -204,6 +220,13 @@
       <div class="stat"><div class="stat-label">Overall accuracy</div><div class="stat-value" id="statAccuracy">—</div><div class="stat-detail">Across all attempts</div></div>
       <div class="stat"><div class="stat-label">Days to target</div><div class="stat-value" id="statDays">—</div><div class="stat-detail">January 15, 2027</div></div>
       <div class="stat"><div class="stat-label">Practice bank</div><div class="stat-value" id="statBank">—</div><div class="stat-detail" id="statBankDetail">Loading original items</div></div>
+    </section>
+
+    <section class="desktop-study-modes" id="desktopStudyModes" aria-label="Start a study mode">
+      <button class="button secondary" type="button" data-start-mode="strategyButton">AI Strategy Review</button>
+      <button class="button" type="button" data-start-mode="startButton">Start Practice</button>
+      <button class="button secondary" type="button" data-start-mode="examButton">Fresh Mock · 160 Questions</button>
+      <button class="button secondary" type="button" data-start-mode="diagnosticButton">Timed Diagnostic</button>
     </section>
 
     <div class="layout">
@@ -788,6 +811,12 @@
       $("summaryView").hidden = true;
       $("questionView").hidden = false;
       renderQuestion();
+      if (window.matchMedia?.("(min-width: 900px)").matches) {
+        const panel = $("quizPanel");
+        panel.setAttribute("tabindex", "-1");
+        panel.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: "nearest" });
+      }
       if (tickHandle) clearInterval(tickHandle);
       if (timedMinutes) tickHandle = setInterval(updateTimer, 1000);
     }
@@ -1009,6 +1038,10 @@
     $("dailyButton").onclick=()=>{const ids=rankDomains().slice(0,3).map(x=>x.id);startSession(40,null,false,bank.filter(x=>ids.includes(x.d)));};
     $("cramButton").onclick=()=>{const weak=OBJECTIVES.map(o=>{const x=appData.byObjective[o.id];return {id:o.id,score:x?.attempts?x.correct/x.attempts:0};}).sort((a,b)=>a.score-b.score).slice(0,12).map(x=>x.id);startSession(30,null,false,bank.filter(x=>weak.includes(x.objective)));};
     $("flashButton").onclick=()=>{if(quiz){showToast("End the active session first.");return;} const x=dueCards()[0];if(!x){showToast("No flashcards due. Practice to build your review queue.");return;} $("welcome").hidden=true;$("questionView").hidden=true;$("summaryView").hidden=false;$("summaryView").innerHTML=`<h2>Spaced repetition</h2><p>${escapeHtml(x.scenario)}</p><details><summary>Reveal answer</summary><p>${escapeHtml(x.answer)}</p><p>${escapeHtml(x.why)}</p></details><div class="quiz-actions"><button class="button secondary" id="againCard">Again tomorrow</button><button class="button" id="knownCard">I recalled it</button></div>`;for(const [id,known] of [["againCard",false],["knownCard",true]])$(id).onclick=()=>{const c=appData.cards[x.id];c.level=known?Math.min(4,c.level+1):0;c.due=Date.now()+86400000*[1,2,4,7,14][c.level];persist();renderStats();$("summaryView").hidden=true;$("welcome").hidden=false;};};
+    $("desktopStudyModes").addEventListener("click", (event) => {
+      const id = event.target.closest("button[data-start-mode]")?.dataset.startMode;
+      if (["strategyButton", "startButton", "examButton", "diagnosticButton"].includes(id)) $(id).click();
+    });
     $("strategyButton").onclick=()=>{const pool=bank.filter(x=>["2.1","2.2","2.3","2.6","2.7","1.7","5.3","4.1","6.2","3.2","1.1","1.5"].includes(x.objective));startSession(40,null,false,pool);};
     $("exportProgress").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(appData)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="ai-study-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     $("importProgress").onclick=()=>$("progressFile").click();
