@@ -144,23 +144,24 @@
     .toast.show { display: block; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-    .desktop-study-modes { display: none; }
+    .study-header { position: sticky; top: 0; z-index: 2; }
+    .study-header .topline { min-width: 0; gap: 10px; }
+    .study-title { margin: 0; font-size: clamp(19px, 3.5vw, 28px); line-height: 1.12; }
+    .study-modes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+    .study-modes .button { min-height: 42px; padding: 7px 8px; font-size: 13px; line-height: 1.25; }
+    .study-menu-toggle { display: none; }
+    .layout > aside :is(#strategyButton, #startButton, #examButton, #diagnosticButton, #dailyButton, #flashButton, #cramButton) { display: none; }
+    .quiz [hidden], .layout #timerSettings[hidden] { display: none !important; }
+    #quizPanel { scroll-margin-block: 128px 16px; }
+    #quizPanel:focus-visible { outline: 2px solid #8ca4f2; outline-offset: 3px; }
+    .quiz-empty { min-height: 0; display: block; padding: 2px 0; text-align: left; }
+    .quiz:has(.quiz-empty:not([hidden])) { min-height: 0; }
+    .quiz-empty .big-icon, .quiz-empty .disclaimer { display: none; }
+    .quiz-empty h2 { margin: 0 0 7px; }
+    .quiz-empty p { max-width: 70ch; margin: 0; }
     @media (min-width: 900px) {
-      .desktop-study-modes {
-        position: sticky; top: 0; z-index: 2; display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
-        margin: 0 0 14px; padding: 9px; background: var(--panel);
-        border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
-      }
-      .desktop-study-modes .button { min-height: 42px; padding: 8px 10px; font-size: 14px; }
-      .layout > aside :is(#strategyButton, #startButton, #examButton, #diagnosticButton) { display: none; }
-      .quiz [hidden], .layout #timerSettings[hidden] { display: none !important; }
-      #quizPanel { scroll-margin-block: 78px 16px; }
-      #quizPanel:focus { outline: 2px solid #8ca4f2; outline-offset: 3px; }
-      .top { padding: 18px clamp(28px, 4vw, 64px) 20px; }
+      .top.study-header { padding: 11px clamp(28px, 4vw, 64px) 12px; }
       .top-inner { max-width: 1376px; }
-      h1 { margin-top: 14px; font-size: clamp(32px, 3.15vw, 43px); }
-      .goal-note { margin: 10px 0 0; }
       main { max-width: 1440px; margin-top: 20px; padding-inline: clamp(24px, 3vw, 40px); }
       .dashboard { gap: 16px; margin-bottom: 18px; }
       .stat { min-height: 83px; padding: 11px 16px; }
@@ -169,18 +170,23 @@
       .layout > aside .module-choice { padding-block: 4px; }
       .layout > aside .readiness .button.full { margin-top: 8px; }
       .quiz { min-width: 0; min-height: 500px; padding: clamp(24px, 3vw, 44px); }
-      .quiz-empty { min-height: 0; display: block; padding: 2px 0; text-align: left; }
-      .quiz:has(.quiz-empty:not([hidden])) { min-height: 0; }
-      .quiz-empty .big-icon, .quiz-empty .disclaimer { display: none; }
-      .quiz-empty h2 { margin: 0 0 7px; }
-      .quiz-empty p { max-width: 70ch; margin: 0; }
       .quiz .scenario { max-width: 76ch; font-size: 16px; line-height: 1.6; }
       .quiz .question { max-width: 62ch; font-size: clamp(21px, 1.9vw, 27px); }
       .quiz .options, .quiz .feedback { max-width: 80ch; }
       .quiz .option { min-height: 48px; padding: 13px 15px; }
     }
     @media (min-width: 1080px) and (min-height: 760px) {
-      .layout > aside { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; scrollbar-gutter: stable; }
+      .layout > aside { position: sticky; top: 126px; max-height: calc(100vh - 144px); overflow: auto; scrollbar-gutter: stable; }
+    }
+    @media (max-width: 899px) {
+      .top.study-header { padding: 8px 14px; }
+      .study-menu-toggle { display: inline-flex; flex: none; gap: 7px; min-height: 40px; padding: 6px 11px; font-size: 14px; }
+      .study-modes { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; max-height: 52vh; overflow-y: auto; }
+      .study-menu-toggle[aria-expanded="true"] + .study-modes { display: grid; }
+      .study-header:has(.study-menu-toggle[aria-expanded="true"]) .study-modes { display: grid; }
+      #quizPanel { scroll-margin-block: 67px 12px; }
+      .layout:has(#questionView:not([hidden]), #summaryView:not([hidden])) { grid-template-columns: 1fr; }
+      .quiz:has(#questionView:not([hidden]), #summaryView:not([hidden])) { order: -1; }
     }
     @media (max-width: 820px) {
       .layout { grid-template-columns: 1fr; }
@@ -202,31 +208,29 @@
   </style>
 </head>
 <body>
-  <header class="top">
+  <header class="top study-header">
     <div class="top-inner">
       <div class="topline">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">AI</span><span>SECURITY STUDY LAB</span></div>
-        <span class="pilot-pill">Built from the public pilot outline</span>
+        <h1 class="study-title">ISC2 AI Security Study Lab</h1>
+        <button id="studyMenuToggle" class="button ghost study-menu-toggle" type="button" aria-expanded="false" aria-controls="studyModes"><span aria-hidden="true">☰</span> Study</button>
       </div>
-      <h1>Exam Readiness Edition 8.0</h1>
-      <p class="subtitle">A focused, phone-friendly study companion for the ISC2 AI Security certification objectives. Practice with original questions, learn from every answer, and track your progress.</p>
-      <p class="goal-note"><strong>Your target: January 15, 2027.</strong> The official certification page currently describes the program as in development; verify exam availability and eligibility with ISC2 before scheduling.</p>
+      <section class="study-modes" id="studyModes" aria-label="Study modes">
+        <button class="button" type="button" data-start-mode="startButton">Start Practice</button>
+        <button class="button secondary" type="button" data-start-mode="strategyButton">AI Strategy Review</button>
+        <button class="button secondary" type="button" data-start-mode="examButton">Fresh Mock · 160 Questions</button>
+        <button class="button secondary" type="button" data-start-mode="diagnosticButton">Timed Diagnostic</button>
+        <button class="button secondary" type="button" data-start-mode="dailyButton">Daily Targeted Practice</button>
+        <button class="button secondary" type="button" data-start-mode="flashButton">Review Due Flashcards</button>
+        <button class="button secondary" type="button" data-start-mode="cramButton">Exam Cram: Weak Objectives</button>
+      </section>
     </div>
   </header>
-
   <main>
     <section class="dashboard" aria-label="Study progress">
       <div class="stat"><div class="stat-label">Questions answered</div><div class="stat-value" id="statAnswered">0</div><div class="stat-detail">Saved on this device</div></div>
       <div class="stat"><div class="stat-label">Overall accuracy</div><div class="stat-value" id="statAccuracy">—</div><div class="stat-detail">Across all attempts</div></div>
       <div class="stat"><div class="stat-label">Days to target</div><div class="stat-value" id="statDays">—</div><div class="stat-detail">January 15, 2027</div></div>
       <div class="stat"><div class="stat-label">Practice bank</div><div class="stat-value" id="statBank">—</div><div class="stat-detail" id="statBankDetail">Loading original items</div></div>
-    </section>
-
-    <section class="desktop-study-modes" id="desktopStudyModes" aria-label="Start a study mode">
-      <button class="button secondary" type="button" data-start-mode="strategyButton">AI Strategy Review</button>
-      <button class="button" type="button" data-start-mode="startButton">Start Practice</button>
-      <button class="button secondary" type="button" data-start-mode="examButton">Fresh Mock · 160 Questions</button>
-      <button class="button secondary" type="button" data-start-mode="diagnosticButton">Timed Diagnostic</button>
     </section>
 
     <div class="layout">
@@ -811,12 +815,7 @@
       $("summaryView").hidden = true;
       $("questionView").hidden = false;
       renderQuestion();
-      if (window.matchMedia?.("(min-width: 900px)").matches) {
-        const panel = $("quizPanel");
-        panel.setAttribute("tabindex", "-1");
-        panel.focus({ preventScroll: true });
-        panel.scrollIntoView({ block: "nearest" });
-      }
+      focusStudyPanel();
       if (tickHandle) clearInterval(tickHandle);
       if (timedMinutes) tickHandle = setInterval(updateTimer, 1000);
     }
@@ -1037,10 +1036,33 @@
     $("diagnosticButton").onclick=()=>startSession(160,180,false,bank);
     $("dailyButton").onclick=()=>{const ids=rankDomains().slice(0,3).map(x=>x.id);startSession(40,null,false,bank.filter(x=>ids.includes(x.d)));};
     $("cramButton").onclick=()=>{const weak=OBJECTIVES.map(o=>{const x=appData.byObjective[o.id];return {id:o.id,score:x?.attempts?x.correct/x.attempts:0};}).sort((a,b)=>a.score-b.score).slice(0,12).map(x=>x.id);startSession(30,null,false,bank.filter(x=>weak.includes(x.objective)));};
-    $("flashButton").onclick=()=>{if(quiz){showToast("End the active session first.");return;} const x=dueCards()[0];if(!x){showToast("No flashcards due. Practice to build your review queue.");return;} $("welcome").hidden=true;$("questionView").hidden=true;$("summaryView").hidden=false;$("summaryView").innerHTML=`<h2>Spaced repetition</h2><p>${escapeHtml(x.scenario)}</p><details><summary>Reveal answer</summary><p>${escapeHtml(x.answer)}</p><p>${escapeHtml(x.why)}</p></details><div class="quiz-actions"><button class="button secondary" id="againCard">Again tomorrow</button><button class="button" id="knownCard">I recalled it</button></div>`;for(const [id,known] of [["againCard",false],["knownCard",true]])$(id).onclick=()=>{const c=appData.cards[x.id];c.level=known?Math.min(4,c.level+1):0;c.due=Date.now()+86400000*[1,2,4,7,14][c.level];persist();renderStats();$("summaryView").hidden=true;$("welcome").hidden=false;};};
-    $("desktopStudyModes").addEventListener("click", (event) => {
+    $("flashButton").onclick=()=>{if(quiz){showToast("End the active session first.");return;} const x=dueCards()[0];if(!x){showToast("No flashcards due. Practice to build your review queue.");return;} $("welcome").hidden=true;$("questionView").hidden=true;$("summaryView").hidden=false;$("summaryView").innerHTML=`<h2>Spaced repetition</h2><p>${escapeHtml(x.scenario)}</p><details><summary>Reveal answer</summary><p>${escapeHtml(x.answer)}</p><p>${escapeHtml(x.why)}</p></details><div class="quiz-actions"><button class="button secondary" id="againCard">Again tomorrow</button><button class="button" id="knownCard">I recalled it</button></div>`;focusStudyPanel();for(const [id,known] of [["againCard",false],["knownCard",true]])$(id).onclick=()=>{const c=appData.cards[x.id];c.level=known?Math.min(4,c.level+1):0;c.due=Date.now()+86400000*[1,2,4,7,14][c.level];persist();renderStats();$("summaryView").hidden=true;$("welcome").hidden=false;};};
+    function focusStudyPanel() {
+      const panel = $("quizPanel");
+      panel.setAttribute("tabindex", "-1");
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView?.({ block: "start", behavior: "instant" });
+    }
+    const studyToggle = $("studyMenuToggle");
+    function closeStudyMenu(restoreFocus = false) {
+      if (studyToggle.getAttribute("aria-expanded") !== "true") return;
+      studyToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) studyToggle.focus();
+    }
+    studyToggle.addEventListener("click", () => {
+      const open = studyToggle.getAttribute("aria-expanded") === "true";
+      studyToggle.setAttribute("aria-expanded", String(!open));
+    });
+    document.addEventListener?.("keydown", (event) => {
+      if (event.key === "Escape" && studyToggle.getAttribute("aria-expanded") === "true") {
+        event.preventDefault(); closeStudyMenu(true);
+      }
+    });
+    $("studyModes").addEventListener("click", (event) => {
       const id = event.target.closest("button[data-start-mode]")?.dataset.startMode;
-      if (["strategyButton", "startButton", "examButton", "diagnosticButton"].includes(id)) $(id).click();
+      if (!["strategyButton", "startButton", "examButton", "diagnosticButton", "dailyButton", "flashButton", "cramButton"].includes(id)) return;
+      closeStudyMenu(true);
+      $(id).click();
     });
     $("strategyButton").onclick=()=>{const pool=bank.filter(x=>["2.1","2.2","2.3","2.6","2.7","1.7","5.3","4.1","6.2","3.2","1.1","1.5"].includes(x.objective));startSession(40,null,false,pool);};
     $("exportProgress").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(appData)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="ai-study-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
